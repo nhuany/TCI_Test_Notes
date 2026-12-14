@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Improving the Performance of Neural Networks — Complete Visual Study Notes</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #7c3aed;
+      --accent-soft: #f5f3ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 55%, #6d28d9 100%);
+      color: #fff;
+      padding: 40px 24px 32px;
+      text-align: center;
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 12px; border-radius: 999px; font-size: 0.8rem;
+      letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 10px;
+    }
+    header h1 { margin: 0 0 8px; font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; }
+    header p { margin: 0 auto; max-width: 720px; color: rgba(255, 255, 255, 0.88); font-size: 1.02rem; }
+    .toolbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 10px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 6px 13px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-print { background: var(--surface-alt); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .toc {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 22px; margin-bottom: 28px; box-shadow: var(--shadow);
+    }
+    .toc h2 { margin: 0 0 12px; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .toc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 8px 16px; }
+    .toc a { color: var(--primary); text-decoration: none; font-size: 0.92rem; font-weight: 500; }
+    .toc a:hover { text-decoration: underline; }
+    section.topic {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow);
+    }
+    .topic-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .topic-num {
+      background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 0.9rem;
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .topic-header h2 { margin: 0; font-size: 1.3rem; letter-spacing: -0.01em; }
+    .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .dual-grid { grid-template-columns: 1fr; } }
+    .track { border-radius: 12px; padding: 18px; border: 1px solid var(--border); }
+    .track-simple { background: #fffdf7; border-color: #fde68a; }
+    .track-tech { background: #f8faff; border-color: #bfdbfe; }
+    .track-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .track-simple .track-label { background: var(--warning-soft); color: #92400e; }
+    .track-tech .track-label { background: var(--primary-soft); color: #1e40af; }
+    body.mode-simple .track-tech { display: none; }
+    body.mode-simple .dual-grid { grid-template-columns: 1fr; }
+    body.mode-tech .track-simple { display: none; }
+    body.mode-tech .dual-grid { grid-template-columns: 1fr; }
+    .formula {
+      background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 8px; padding: 10px 14px; margin: 10px 0;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 1.06rem; text-align: center;
+    }
+    .formula sub, .formula sup { font-size: 0.72em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.91rem;
+      background: var(--surface); border-radius: 8px; overflow: hidden; border: 1px solid var(--border);
+    }
+    th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); font-weight: 700; color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+    .visual-box {
+      margin-top: 18px; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; text-align: center;
+    }
+    .visual-box .caption { font-size: 0.84rem; color: var(--text-muted); margin-top: 8px; font-weight: 500; }
+    svg { max-width: 100%; height: auto; }
+    .callout { border-radius: 10px; padding: 14px 16px; margin-top: 14px; font-size: 0.95rem; }
+    .callout-green { background: var(--success-soft); border-left: 4px solid var(--success); }
+    .callout-red { background: var(--danger-soft); border-left: 4px solid var(--danger); }
+    .callout-purple { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    ul, ol { margin: 8px 0; padding-left: 20px; }
+    li { margin: 4px 0; }
+    .subhead { font-weight: 700; color: var(--text); margin: 14px 0 6px; font-size: 1rem; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 14px; }
+    .glossary-item { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .glossary-item strong { display: block; color: var(--primary); margin-bottom: 4px; }
+    @media print {
+      .toolbar { display: none; }
+      body { background: #fff; }
+      section.topic, .toc { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Computational Intelligence &bull; Lecture 4</div>
+  <h1>Improving the Performance of Neural Networks</h1>
+  <p>&ldquo;How do we make a neural network learn well without becoming too stupid or too obsessed with memorizing?&rdquo;</p>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-group">
+    <span style="font-size:0.85rem;font-weight:700;color:var(--text-muted);">View Mode:</span>
+    <button class="btn active" onclick="setMode('both', this)">Both Tracks</button>
+    <button class="btn" onclick="setMode('simple', this)">Simple Intuition Only</button>
+    <button class="btn" onclick="setMode('tech', this)">IT / Exam Only</button>
+  </div>
+  <div class="toolbar-group">
+    <button class="btn btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <nav class="toc">
+    <h2>Quick Navigation</h2>
+    <div class="toc-grid">
+      <a href="#t1">1. Underfitting, Overfitting &amp; Generalization</a>
+      <a href="#t2">2. Bias, Variance &amp; Tradeoff</a>
+      <a href="#t3">3. Regularization, L2 (Ridge) &amp; L1 (Lasso)</a>
+      <a href="#t4">4. Lambda (&lambda;) &amp; Max-Norm Regularization</a>
+      <a href="#t5">5. Dropout Regularization</a>
+      <a href="#t6">6. Learning Rate, Batch Size &amp; Shuffling</a>
+      <a href="#t7">7. Optimization Algorithms (Adam, etc.)</a>
+      <a href="#t8">8. Hyperparameters, Tuning &amp; Grid Search</a>
+      <a href="#t9">9. 30-Second &amp; IT Exam Summary</a>
+    </div>
+  </nav>
+
+  <!-- 1. Underfitting, Overfitting & Generalization -->
+  <section class="topic" id="t1">
+    <div class="topic-header">
+      <div class="topic-num">1</div>
+      <h2>Underfitting, Overfitting &amp; Generalization</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">What is the main problem?</div>
+        <p>Imagine you&rsquo;re preparing for an exam. There are two bad ways to study:</p>
+        <ul>
+          <li><strong>Student A (Underfitting):</strong> Doesn&rsquo;t study enough, learns only a few facts, cannot answer most questions.</li>
+          <li><strong>Student B (Overfitting):</strong> Memorizes every practice question, scores perfectly on practice tests, fails when the teacher changes the questions.</li>
+        </ul>
+        <p>A neural network faces the exact same problem. We want it to <strong>learn patterns</strong> &mdash; not learn too little, and not memorize everything.</p>
+
+        <div class="subhead">Generalization</div>
+        <p>Generalization means: <em>&ldquo;Can the model perform well on new data it has never seen before?&rdquo;</em> Example: you train a model using old exam questions; generalization asks: <em>&ldquo;Can it answer next year&rsquo;s questions?&rdquo;</em> That is what we really care about.</p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Underfitting</div>
+        <p>A model underfits when it cannot capture the underlying relationship in the training data (high training error, high testing error, model too simple). Example: actual relationship is <code>y = x<sup>2</sup></code>, but the model only learns <code>y = ax + b</code> &mdash; a straight line cannot represent a quadratic curve, so it fails even on training data.</p>
+
+        <div class="subhead">Overfitting</div>
+        <p>A model overfits when it learns not only the patterns but also the noise in the training set (very low training error, high testing error, model too complex). Example: instead of learning customer buying behavior, it memorizes every individual customer record.</p>
+
+        <div class="subhead">Generalization</div>
+        <p>The ability of a trained model to perform well on unseen data:</p>
+        <div class="formula">Training Accuracy &approx; Testing Accuracy</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Bias, Variance & Tradeoff -->
+  <section class="topic" id="t2">
+    <div class="topic-header">
+      <div class="topic-num">2</div>
+      <h2>Bias, Variance &amp; Bias-Variance Tradeoff</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">Bias = Oversimplifying</div>
+        <p>Bias means the model makes too many assumptions and becomes too simple. Example: predicting house prices, a high-bias model might think <em>&ldquo;Bigger house = higher price&rdquo;</em> and ignore location, age, facilities, and neighborhood. Because it is too simple, it misses important patterns.</p>
+        <p><strong>Easy way to remember:</strong> High Bias = <strong>Lazy Student</strong> (studies only one chapter and ignores the rest) &rarr; <strong>Underfitting</strong>.</p>
+
+        <div class="subhead">Variance = Being Too Sensitive</div>
+        <p>Variance measures how much a model changes when data changes. Imagine asking 5 different groups of people for advice: <strong>Low Variance</strong> = all groups give roughly the same advice; <strong>High Variance</strong> = every group gives completely different advice (unstable).</p>
+        <p><strong>Easy way to remember:</strong> High Variance = <strong>Overreacting Student</strong> (one practice question appears &rarr; <em>&ldquo;This must be the most important topic!&rdquo;</em> and memorizes everything about it; then another appears and the student changes strategy again) &rarr; <strong>Overfitting</strong>.</p>
+
+        <div class="subhead">Bias-Variance Tradeoff (Seasoning Food Analogy)</div>
+        <table>
+          <tr><th>Too Much Bias</th><th>Too Much Variance</th></tr>
+          <tr><td>Too simple</td><td>Too complex</td></tr>
+          <tr><td>Underfitting</td><td>Overfitting</td></tr>
+          <tr><td>Misses patterns</td><td>Memorizes data</td></tr>
+        </table>
+        <p>Goal: Not too simple, not too complex, just right &mdash; like seasoning food: Too little salt &rarr; bland; Too much salt &rarr; terrible; Right amount &rarr; delicious.</p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Bias &amp; Variance</div>
+        <ul>
+          <li><strong>Bias:</strong> Error introduced by making overly simplified assumptions. High Bias &rarr; model too simple, cannot learn actual relationships (e.g., linear model for a highly nonlinear problem) &rarr; underfitting.</li>
+          <li><strong>Variance:</strong> Measures how sensitive a model is to changes in training data. High Variance &rarr; model too complex, learns noise (small change in training samples produces a significantly different model) &rarr; overfitting.</li>
+        </ul>
+        <div class="subhead">Bias-Variance Tradeoff</div>
+        <ul>
+          <li>Increasing model complexity &rarr; Bias decreases, Variance increases.</li>
+          <li>Decreasing model complexity &rarr; Bias increases, Variance decreases.</li>
+          <li>Goal: find the optimal balance where total prediction error is minimized.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 740 205" width="740" height="205" aria-label="Bias-Variance Tradeoff and Generalization">
+        <rect x="15" y="15" width="345" height="175" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="187" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Bias-Variance Tradeoff</text>
+        <line x1="50" y1="162" x2="335" y2="162" stroke="#94a3b8" stroke-width="1.3"/>
+        <line x1="50" y1="162" x2="50" y2="52" stroke="#94a3b8" stroke-width="1.3"/>
+        <path d="M 60 65 Q 140 148 325 154" fill="none" stroke="#dc2626" stroke-width="2.4"/>
+        <text x="302" y="146" font-size="11" font-weight="700" fill="#dc2626">Bias&sup2;</text>
+        <path d="M 60 154 Q 230 148 325 65" fill="none" stroke="#059669" stroke-width="2.4"/>
+        <text x="282" y="75" font-size="11" font-weight="700" fill="#059669">Variance</text>
+        <path d="M 65 55 Q 190 182 320 55" fill="none" stroke="#0f172a" stroke-width="2.6"/>
+        <text x="195" y="65" font-size="11" font-weight="700" fill="#0f172a">Total Error</text>
+        <line x1="192" y1="55" x2="192" y2="162" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <circle cx="192" cy="118" r="4.5" fill="#2563eb"/>
+        <text x="192" y="179" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">Optimum Complexity</text>
+
+        <rect x="380" y="15" width="345" height="175" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="552" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Generalization Curve</text>
+        <line x1="415" y1="162" x2="700" y2="162" stroke="#94a3b8" stroke-width="1.3"/>
+        <line x1="415" y1="162" x2="415" y2="52" stroke="#94a3b8" stroke-width="1.3"/>
+        <path d="M 425 62 Q 495 146 690 152" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="640" y="142" font-size="11" font-weight="700" fill="#2563eb">Training</text>
+        <path d="M 425 58 Q 520 132 690 92" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="635" y="86" font-size="11" font-weight="700" fill="#dc2626">Validation</text>
+        <text x="557" y="179" text-anchor="middle" font-size="10.5" fill="#64748b">Training Iterations &rarr;</text>
+      </svg>
+      <div class="caption">Figure 1: Balancing Bias&sup2; and Variance minimizes total error; rising validation loss signals overfitting.</div>
+    </div>
+  </section>
+
+  <!-- 3. Regularization, L2 & L1 -->
+  <section class="topic" id="t3">
+    <div class="topic-header">
+      <div class="topic-num">3</div>
+      <h2>Regularization: L<sub>2</sub> (Ridge) &amp; L<sub>1</sub> (Lasso)</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">Regularization (The Big Topic of This Lecture)</div>
+        <p>A method to stop the model from becoming too complicated. Think of it as a parent telling a child: <em>&ldquo;Don&rsquo;t memorize every detail. Focus on the important things.&rdquo;</em> Regularization helps prevent overfitting.</p>
+
+        <div class="subhead">L<sub>2</sub> Regularization (Ridge)</div>
+        <p>Weights decide how important something is. L<sub>2</sub> says: <em>&ldquo;Large weights are suspicious. Let&rsquo;s make them smaller.&rdquo;</em></p>
+        <p><strong>Real-life analogy:</strong> Imagine a team project. If one person is doing 99% of the work, that&rsquo;s risky and unhealthy. L<sub>2</sub> encourages everyone to contribute instead. It pushes weights closer to zero, but usually not exactly zero. <strong>Remember: L<sub>2</sub> = Make all weights smaller.</strong></p>
+
+        <div class="subhead">L<sub>1</sub> Regularization (Lasso)</div>
+        <p>L<sub>1</sub> is more aggressive: instead of making weights small, it can make some weights <strong>exactly zero</strong>.</p>
+        <p><strong>Real-life analogy:</strong> Packing for vacation &mdash; you have 20 shirts, 15 pants, 10 shoes. L<sub>1</sub> says: <em>&ldquo;You don&rsquo;t need all that. Remove unnecessary items completely.&rdquo;</em></p>
+        <p><strong>Why is L<sub>1</sub> useful?</strong> It performs <strong>feature selection</strong>. Example (predicting student performance): attendance (keep), assignment marks (keep), study hours (keep), favorite color (eliminated!).</p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Regularization</div>
+        <p>Adds a penalty term into the loss function to discourage complexity: <code>Loss = Error + Penalty</code> (reduces overfitting, improves generalization, prevents excessively large weights).</p>
+
+        <div class="subhead">L<sub>2</sub> Regularization (Weight Decay / Ridge)</div>
+        <div class="formula">Loss = Error + &lambda; &Sigma; w<sup>2</sup></div>
+        <p>where <em>w</em> = weights, <em>&lambda;</em> = regularization coefficient. Effect during gradient descent (<code>w &larr; w &minus; &eta; &part;Loss/&part;w</code>): weights are gradually pushed toward zero. Characteristics: reduces weight magnitude, rarely makes weights exactly zero, keeps all features (very common in deep learning).</p>
+
+        <div class="subhead">L<sub>1</sub> Regularization (Lasso)</div>
+        <div class="formula">Loss = Error + &lambda; &Sigma; |w|</div>
+        <p>Effect: unlike L<sub>2</sub>, <code>w = 0</code> can occur frequently. Characteristics: produces sparse models, removes unimportant features, performs feature selection.</p>
+
+        <table>
+          <tr><th>L<sub>1</sub> (Lasso)</th><th>L<sub>2</sub> (Ridge)</th></tr>
+          <tr><td>Uses |w|</td><td>Uses w<sup>2</sup></td></tr>
+          <tr><td>Creates sparse weights</td><td>Shrinks weights</td></tr>
+          <tr><td>Feature selection</td><td>Weight decay</td></tr>
+          <tr><td>Some weights become 0</td><td>Weights rarely become 0</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 740 165" width="740" height="165" aria-label="L2 vs L1 Effect on Weights">
+        <rect x="15" y="15" width="340" height="135" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="185" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb">L<sub>2</sub> (Ridge): Shrinks All Weights</text>
+        <rect x="45" y="60" width="60" height="28" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="75" y="79" text-anchor="middle" font-size="11">w&#8321; = 0.35</text>
+        <rect x="120" y="60" width="60" height="28" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="150" y="79" text-anchor="middle" font-size="11">w&#8322; = 0.28</text>
+        <rect x="195" y="60" width="60" height="28" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="225" y="79" text-anchor="middle" font-size="11">w&#8323; = 0.31</text>
+        <rect x="270" y="60" width="60" height="28" rx="6" fill="#eff6ff" stroke="#2563eb"/><text x="300" y="79" text-anchor="middle" font-size="11">w&#8324; = 0.04</text>
+        <text x="185" y="122" text-anchor="middle" font-size="11" fill="#475569">Everyone contributes; small &amp; balanced</text>
+
+        <rect x="385" y="15" width="340" height="135" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="555" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#059669">L<sub>1</sub> (Lasso): Feature Selection (w = 0)</text>
+        <rect x="415" y="60" width="60" height="28" rx="6" fill="#ecfdf5" stroke="#059669"/><text x="445" y="79" text-anchor="middle" font-size="11">w&#8321; = 0.60</text>
+        <rect x="490" y="60" width="60" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="3,2"/><text x="520" y="79" text-anchor="middle" font-size="11" fill="#dc2626">w&#8322; = 0</text>
+        <rect x="565" y="60" width="60" height="28" rx="6" fill="#ecfdf5" stroke="#059669"/><text x="595" y="79" text-anchor="middle" font-size="11">w&#8323; = 0.40</text>
+        <rect x="640" y="60" width="60" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="3,2"/><text x="670" y="79" text-anchor="middle" font-size="11" fill="#dc2626">w&#8324; = 0</text>
+        <text x="555" y="122" text-anchor="middle" font-size="11" fill="#047857">Eliminates useless features completely</text>
+      </svg>
+      <div class="caption">Figure 2: L<sub>2</sub> keeps all features small and balanced; L<sub>1</sub> zeros out uninformative features.</div>
+    </div>
+  </section>
+
+  <!-- 4. Lambda & Max-Norm -->
+  <section class="topic" id="t4">
+    <div class="topic-header">
+      <div class="topic-num">4</div>
+      <h2>Lambda (&lambda;) &amp; Max-Norm Regularization</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">Lambda (&lambda;) &mdash; Think of It as a Volume Knob</div>
+        <p>Lambda controls how strong the regularization is:</p>
+        <ul>
+          <li><strong>Very Small &lambda;:</strong> Weak regularization &rarr; model becomes complex &rarr; risk of <strong>overfitting</strong>.</li>
+          <li><strong>Very Large &lambda;:</strong> Strong regularization &rarr; model becomes too simple &rarr; risk of <strong>underfitting</strong>.</li>
+        </ul>
+        <p><strong>Easy memory trick:</strong> &lambda; = Regularization Strength (Big &lambda; &rarr; More control; Small &lambda; &rarr; More freedom).</p>
+
+        <div class="subhead">Max-Norm Regularization (Highway Speed Limit)</div>
+        <p>Max-norm puts a limit on how large weights can become, like a speed limit on a highway: instead of <em>&ldquo;Drive as fast as you want,&rdquo;</em> it says <em>&ldquo;Maximum speed = 110 km/h.&rdquo;</em> Similarly: <strong>Maximum weight = c</strong>. This prevents extremely large weights and helps generalization.</p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Lambda (&lambda;)</div>
+        <div class="formula">Loss = Error + &lambda; &middot; Penalty</div>
+        <ul>
+          <li><strong>Small &lambda; (&lambda; &rarr; 0):</strong> Weak regularization, complex model, overfitting risk.</li>
+          <li><strong>Large &lambda; (&lambda; &rarr; &infin;):</strong> Strong regularization, simpler model, underfitting risk.</li>
+        </ul>
+        <p>Lambda is a hyperparameter that must be tuned experimentally.</p>
+
+        <div class="subhead">Max-Norm Regularization</div>
+        <div class="formula">||w|| &le; c</div>
+        <p>Directly limits weight size (where <em>c</em> = maximum allowed norm). Whenever weights exceed the threshold, they are clipped back. Purpose: stabilize training, prevent exploding weights, improve generalization.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Dropout -->
+  <section class="topic" id="t5">
+    <div class="topic-header">
+      <div class="topic-num">5</div>
+      <h2>Dropout (Very Important Exam Topic)</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <p>During training, the network randomly switches off some neurons.</p>
+        <p><strong>Football Analogy:</strong> Suppose a football team practices every day. One day: goalkeeper absent. Next day: defender absent. Next day: striker absent. Eventually the team learns to perform well even when some players are missing. That&rsquo;s exactly what dropout does &mdash; neurons learn not to depend too much on each other.</p>
+        <p><strong>Benefit:</strong> Prevents overfitting &amp; creates a more robust model.</p>
+      </div>
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <p>Dropout randomly disables neurons during training: <code>N1 N2 N3 N4 N5 &rarr; N1 X N3 X N5</code>.</p>
+        <p><strong>Mathematical Idea:</strong> Each neuron has a probability <em>p</em> of remaining active (e.g. <code>p = 0.5</code> means ~half stay active).</p>
+        <p><strong>Prevents Co-adaptation:</strong> Without dropout, Neuron A depends heavily on Neuron B. With dropout, Neuron A must learn independently because Neuron B might disappear &rarr; better generalization, reduced overfitting.</p>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 740 165" width="740" height="165" aria-label="Dropout Neural Network">
+        <rect x="15" y="15" width="710" height="135" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="370" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Dropout: N1, N2 (dropped), N3, N4 (dropped), N5</text>
+        <g stroke="#cbd5e1" stroke-width="1.3">
+          <line x1="120" y1="70" x2="360" y2="55"/><line x1="120" y1="115" x2="360" y2="55"/>
+          <line x1="120" y1="70" x2="360" y2="95"/><line x1="120" y1="115" x2="360" y2="95"/>
+          <line x1="120" y1="70" x2="360" y2="130"/><line x1="120" y1="115" x2="360" y2="130"/>
+          <line x1="380" y1="55" x2="610" y2="92"/><line x1="380" y1="95" x2="610" y2="92"/><line x1="380" y1="130" x2="610" y2="92"/>
+        </g>
+        <circle cx="115" cy="70" r="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <circle cx="115" cy="115" r="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <circle cx="370" cy="55" r="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <circle cx="370" cy="75" r="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,2"/>
+        <line x1="362" y1="67" x2="378" y2="83" stroke="#dc2626" stroke-width="2"/><line x1="378" y1="67" x2="362" y2="83" stroke="#dc2626" stroke-width="2"/>
+        <circle cx="370" cy="95" r="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <circle cx="370" cy="113" r="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,2"/>
+        <line x1="362" y1="105" x2="378" y2="121" stroke="#dc2626" stroke-width="2"/><line x1="378" y1="105" x2="362" y2="121" stroke="#dc2626" stroke-width="2"/>
+        <circle cx="370" cy="130" r="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <circle cx="615" cy="92" r="15" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+      </svg>
+      <div class="caption">Figure 3: Dropout temporarily switches off random neurons each step so neurons cannot co-adapt.</div>
+    </div>
+  </section>
+
+  <!-- 6. Learning Rate, Batch Size & Shuffling -->
+  <section class="topic" id="t6">
+    <div class="topic-header">
+      <div class="topic-num">6</div>
+      <h2>Learning Rate, Batch Size &amp; Shuffling</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">Learning Rate</div>
+        <p>Controls how big a step the model takes when learning. <strong>Too Small:</strong> tiny tiny tiny steps (learning becomes very slow). <strong>Too Large:</strong> jumping blindly (may overshoot the correct answer). <strong>Ideal:</strong> take sensible steps toward the goal.</p>
+
+        <div class="subhead">Batch Size</div>
+        <p>Instead of learning from all data at once, we use smaller groups called batches. Example: 1000 students&rsquo; records &mdash; learn all 1000 at once, 100 at a time, or 50 at a time. The number used at one time is the <strong>batch size</strong>.</p>
+
+        <div class="subhead">Shuffling</div>
+        <p>Before training, data is mixed randomly &mdash; like <strong>shuffling playing cards</strong>. If all similar data is grouped together, the model may learn incorrect patterns. Shuffling ensures each batch represents the whole dataset better.</p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Learning Rate (&eta;)</div>
+        <div class="formula">w<sub>new</sub> = w<sub>old</sub> &minus; &eta; (&part;Loss / &part;w)</div>
+        <p>Small (<code>0.00001</code>) = stable, very slow; Large (<code>10</code>) = may overshoot/diverge; Suitable = <code>0.1, 0.01, 0.001</code>.</p>
+
+        <div class="subhead">Batch Size</div>
+        <p>Samples processed before updating weights (e.g., 10,000 samples with batch size 100 updates every 100 samples):</p>
+        <ul>
+          <li><strong>Batch GD:</strong> <code>BatchSize = EntireDataset</code>.</li>
+          <li><strong>SGD:</strong> <code>BatchSize = 1</code>.</li>
+          <li><strong>Mini-Batch GD:</strong> <code>BatchSize = 32, 64, 128, 256</code> (most common).</li>
+        </ul>
+
+        <div class="subhead">Data Shuffling</div>
+        <p>Before each epoch, reorder <code>Cat, Cat, Cat, Dog, Dog, Dog</code> &rarr; <code>Dog, Cat, Dog, Cat, Dog, Cat</code> &rarr; better gradient estimates, better convergence, reduced ordering bias.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Optimization Algorithms -->
+  <section class="topic" id="t7">
+    <div class="topic-header">
+      <div class="topic-num">7</div>
+      <h2>Optimization Algorithms</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <p>Optimization algorithms help the model learn faster and better. Think of them as <strong>different navigation apps</strong> &mdash; all want to reach the destination, but they use different strategies.</p>
+        <p>Examples: Gradient Descent, Momentum, AdaGrad, AdaDelta, <strong>Adam</strong>, FTRL.</p>
+        <p><strong>For exams:</strong> The most famous one is <strong>Adam (Adaptive Moment Estimation)</strong>.</p>
+      </div>
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <table>
+          <tr><th>Optimizer</th><th>How It Works</th></tr>
+          <tr><td><strong>Gradient Descent</strong></td><td><code>w = w &minus; &eta;&nabla;L</code> (uses current gradient only)</td></tr>
+          <tr><td><strong>Momentum</strong></td><td><code>v<sub>t</sub> = &beta;v<sub>t&minus;1</sub> &minus; &eta;&nabla;L</code> (faster, smoother updates)</td></tr>
+          <tr><td><strong>AdaGrad</strong></td><td>Adaptive learning rate per parameter (good for sparse features)</td></tr>
+          <tr><td><strong>AdaDelta</strong></td><td>Extends AdaGrad; fixes continuous learning-rate decay</td></tr>
+          <tr><td><strong>Adam</strong></td><td>Combines Momentum + Adaptive LRs (uses <em>m<sub>t</sub></em> &amp; <em>v<sub>t</sub></em>) &mdash; fast, stable default</td></tr>
+          <tr><td><strong>FTRL</strong></td><td>Follow the Regularized Leader (large-scale sparse datasets)</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Hyperparameters, Tuning & Grid Search -->
+  <section class="topic" id="t8">
+    <div class="topic-header">
+      <div class="topic-num">8</div>
+      <h2>Hyperparameters, Tuning &amp; Grid Search</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">Hyperparameters</div>
+        <p>A setting chosen <strong>before</strong> training starts (learning rate, batch size, number of hidden neurons, lambda value) &mdash; choices made by the developer.</p>
+        <div class="subhead">Hyperparameter Tuning (Cooking Analogy)</div>
+        <p>Trying different settings to find the best performance &mdash; like cooking: test more sugar, less sugar, more salt, less salt until the food tastes best.</p>
+        <div class="subhead">Grid Search</div>
+        <p>A simple tuning method: Learning Rate (<code>0.1, 0.01, 0.001</code>) &times; Hidden Neurons (<code>10, 50, 100</code>) &rarr; try every combination, then choose the one with the best result.</p>
+      </div>
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Grid Search</div>
+        <p>Exhaustively evaluates all hyperparameter combinations. Example: Learning Rate (<code>0.1, 0.01, 0.001</code>) &times; Batch Size (<code>32, 64, 128</code>) &rarr; Tested combinations: <code>(0.1, 32), (0.1, 64), (0.1, 128), (0.01, 32), &hellip;</code> &rarr; Total: <code>3 &times; 3 = 9</code> experiments. Then choose the combination with the best validation performance.</p>
+        <p><strong>Hyperparameters (set before training, not learned):</strong> Learning rate, Batch size, Number of hidden layers, Number of neurons, Dropout rate, Lambda value.</p>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 740 165" width="740" height="165" aria-label="Grid Search">
+        <rect x="15" y="15" width="345" height="135" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="187" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Parameters vs. Hyperparameters</text>
+        <rect x="35" y="52" width="135" height="34" rx="7" fill="#eff6ff" stroke="#2563eb"/><text x="102" y="73" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Parameters (Learned)</text>
+        <rect x="35" y="98" width="135" height="34" rx="7" fill="#f5f3ff" stroke="#7c3aed"/><text x="102" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="#4c1d95">Hyperparams (Set Before)</text>
+        <line x1="170" y1="69" x2="225" y2="85" stroke="#64748b" stroke-width="1.8"/>
+        <line x1="170" y1="115" x2="225" y2="100" stroke="#64748b" stroke-width="1.8"/>
+        <rect x="225" y="62" width="110" height="60" rx="8" fill="#334155"/><text x="280" y="97" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">ML Model</text>
+
+        <rect x="380" y="15" width="345" height="135" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="552" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Grid Search (3 &times; 3 = 9 Combinations)</text>
+        <g fill="#2563eb">
+          <circle cx="490" cy="65" r="5"/><circle cx="552" cy="65" r="5"/><circle cx="614" cy="65" r="5"/>
+          <circle cx="490" cy="95" r="5"/><circle cx="552" cy="95" r="7" fill="#059669"/><circle cx="614" cy="95" r="5"/>
+          <circle cx="490" cy="125" r="5"/><circle cx="552" cy="125" r="5"/><circle cx="614" cy="125" r="5"/>
+        </g>
+        <text x="552" y="143" text-anchor="middle" font-size="10.5" fill="#047857">Green = Best Validation Accuracy</text>
+      </svg>
+      <div class="caption">Figure 4: Parameters vs. Hyperparameters and exhaustive Grid Search.</div>
+    </div>
+  </section>
+
+  <!-- 9. Exam Summary -->
+  <section class="topic" id="t9">
+    <div class="topic-header">
+      <div class="topic-num">9</div>
+      <h2>The 30-Second &amp; IT Exam Summary</h2>
+    </div>
+
+    <div class="callout callout-green">
+      <strong>The 30-Second Exam Summary (Core Takeaways):</strong><br/>
+      Bias = model too simple &rarr; underfitting &bull; Variance = model too sensitive &rarr; overfitting &bull; Regularization = method to reduce overfitting &bull; L<sub>2</sub> (Ridge) = makes weights small &bull; L<sub>1</sub> (Lasso) = makes weights exactly zero &amp; feature selection &bull; Lambda (&lambda;) = controls regularization strength &bull; Dropout = randomly deactivate neurons &bull; Learning Rate = step size &bull; Batch Size = samples used at once &bull; Hyperparameter Tuning = finding best settings &bull; Grid Search = testing many combinations.
+    </div>
+
+    <div class="callout callout-purple">
+      <strong>Core Message for IT Students:</strong><br/>
+      Overfitting is the main problem, and techniques such as L<sub>1</sub>/L<sub>2</sub> regularization, dropout, proper learning rates, optimizers (Adam), and hyperparameter tuning are used to improve a neural network&rsquo;s ability to generalize to unseen data.
+    </div>
+
+    <div class="glossary-grid">
+      <div class="glossary-item"><strong>Underfitting</strong>High bias, model too simple, high train &amp; test error.</div>
+      <div class="glossary-item"><strong>Overfitting</strong>High variance, model too complex, low train error, high test error.</div>
+      <div class="glossary-item"><strong>Generalization</strong>Ability to perform well on unseen data.</div>
+      <div class="glossary-item"><strong>L<sub>1</sub> Regularization</strong>Loss = Error + &lambda;&Sigma;|w|; sparse weights, feature selection.</div>
+      <div class="glossary-item"><strong>L<sub>2</sub> Regularization</strong>Loss = Error + &lambda;&Sigma;w<sup>2</sup>; weight decay, smaller weights.</div>
+      <div class="glossary-item"><strong>Dropout</strong>Randomly deactivate neurons; prevents co-adaptation; reduces overfitting.</div>
+      <div class="glossary-item"><strong>Learning Rate (&eta;)</strong>Controls update step size.</div>
+      <div class="glossary-item"><strong>Batch Size</strong>Samples processed per update.</div>
+      <div class="glossary-item"><strong>Adam</strong>Combines Momentum + Adaptive Learning Rates; most popular optimizer.</div>
+      <div class="glossary-item"><strong>Grid Search</strong>Tests all parameter combinations to find best validation accuracy.</div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function setMode(mode, btn) {
+    document.body.classList.remove('mode-simple', 'mode-tech');
+    if (mode === 'simple') document.body.classList.add('mode-simple');
+    if (mode === 'tech') document.body.classList.add('mode-tech');
+    document.querySelectorAll('.toolbar .btn').forEach(b => {
+      if (!b.classList.contains('btn-print')) b.classList.remove('active');
+    });
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>

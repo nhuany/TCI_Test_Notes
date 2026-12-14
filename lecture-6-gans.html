@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GANs (Generative Adversarial Networks) — Complete Visual Study Notes</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #7c3aed;
+      --accent-soft: #f5f3ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 55%, #6d28d9 100%);
+      color: #fff;
+      padding: 40px 24px 32px;
+      text-align: center;
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 12px; border-radius: 999px; font-size: 0.8rem;
+      letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 10px;
+    }
+    header h1 { margin: 0 0 8px; font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; }
+    header p { margin: 0 auto; max-width: 720px; color: rgba(255, 255, 255, 0.88); font-size: 1.02rem; }
+    .toolbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 10px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 6px 13px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-print { background: var(--surface-alt); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .toc {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 22px; margin-bottom: 28px; box-shadow: var(--shadow);
+    }
+    .toc h2 { margin: 0 0 12px; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .toc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 8px 16px; }
+    .toc a { color: var(--primary); text-decoration: none; font-size: 0.92rem; font-weight: 500; }
+    .toc a:hover { text-decoration: underline; }
+    section.topic {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow);
+    }
+    .topic-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .topic-num {
+      background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 0.9rem;
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .topic-header h2 { margin: 0; font-size: 1.3rem; letter-spacing: -0.01em; }
+    .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .dual-grid { grid-template-columns: 1fr; } }
+    .track { border-radius: 12px; padding: 18px; border: 1px solid var(--border); }
+    .track-simple { background: #fffdf7; border-color: #fde68a; }
+    .track-tech { background: #f8faff; border-color: #bfdbfe; }
+    .track-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .track-simple .track-label { background: var(--warning-soft); color: #92400e; }
+    .track-tech .track-label { background: var(--primary-soft); color: #1e40af; }
+    body.mode-simple .track-tech { display: none; }
+    body.mode-simple .dual-grid { grid-template-columns: 1fr; }
+    body.mode-tech .track-simple { display: none; }
+    body.mode-tech .dual-grid { grid-template-columns: 1fr; }
+    .formula {
+      background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 8px; padding: 10px 14px; margin: 10px 0;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 1.04rem; text-align: center;
+    }
+    .formula sub, .formula sup { font-size: 0.72em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.91rem;
+      background: var(--surface); border-radius: 8px; overflow: hidden; border: 1px solid var(--border);
+    }
+    th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); font-weight: 700; color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+    .visual-box {
+      margin-top: 18px; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; text-align: center;
+    }
+    .visual-box .caption { font-size: 0.84rem; color: var(--text-muted); margin-top: 8px; font-weight: 500; }
+    svg { max-width: 100%; height: auto; }
+    .callout { border-radius: 10px; padding: 14px 16px; margin-top: 14px; font-size: 0.95rem; }
+    .callout-green { background: var(--success-soft); border-left: 4px solid var(--success); }
+    .callout-red { background: var(--danger-soft); border-left: 4px solid var(--danger); }
+    .callout-purple { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    ul, ol { margin: 8px 0; padding-left: 20px; }
+    li { margin: 4px 0; }
+    .subhead { font-weight: 700; color: var(--text); margin: 14px 0 6px; font-size: 1rem; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 14px; }
+    .glossary-item { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .glossary-item strong { display: block; color: var(--primary); margin-bottom: 4px; }
+    @media print {
+      .toolbar { display: none; }
+      body { background: #fff; }
+      section.topic, .toc { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Computational Intelligence &bull; Lecture 7 Generative AI</div>
+  <h1>GANs (Generative Adversarial Networks)</h1>
+  <p>Full <strong>Simple Intuition</strong> (counterfeiter vs. police, art student &amp; teacher, boxing match) side-by-side with <strong>IT &amp; Exam View</strong> (minimax objective, latent space, Nash equilibrium, and failure modes).</p>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-group">
+    <span style="font-size:0.85rem;font-weight:700;color:var(--text-muted);">View Mode:</span>
+    <button class="btn active" onclick="setMode('both', this)">Both Tracks</button>
+    <button class="btn" onclick="setMode('simple', this)">Simple Intuition Only</button>
+    <button class="btn" onclick="setMode('tech', this)">IT / Exam Only</button>
+  </div>
+  <div class="toolbar-group">
+    <button class="btn btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <nav class="toc">
+    <h2>Quick Navigation</h2>
+    <div class="toc-grid">
+      <a href="#t1">1. The Big Idea &amp; What GAN Means</a>
+      <a href="#t2">2. Generator (G) &amp; Discriminator (D)</a>
+      <a href="#t3">3. How They Work Together &amp; Latent Space</a>
+      <a href="#t4">4. Adversarial Learning &amp; Minimax Objective</a>
+      <a href="#t5">5. Training Procedure &amp; Nash Equilibrium</a>
+      <a href="#t6">6. Applications, Advantages &amp; Challenges</a>
+      <a href="#t7">7. Exam-Friendly &amp; Exam-Level Summary</a>
+    </div>
+  </nav>
+
+  <!-- 1. The Big Idea & What GAN Means -->
+  <section class="topic" id="t1">
+    <div class="topic-header">
+      <div class="topic-num">1</div>
+      <h2>The Big Idea, Meaning of GAN &amp; Unsupervised Learning</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">The Big Idea (Counterfeiter vs. Police Officer)</div>
+        <p>Imagine a counterfeit money maker and a police officer. The counterfeiter keeps trying to create fake money; the police officer keeps checking whether the money is real or fake. At first, the fake money is terrible and the police catches every fake easily. Over time, the counterfeiter gets better and the police gets smarter. Eventually, the fake money becomes so realistic that even the police struggles to tell the difference. This is exactly how a GAN works.</p>
+
+        <div class="subhead">What Does GAN Mean? (Generative Adversarial Network)</div>
+        <ul>
+          <li><strong>Generative:</strong> Can generate new things (New faces, New artwork, New videos, New text).</li>
+          <li><strong>Adversarial:</strong> Two parts competing against each other (Student vs. examiner, Thief vs. detective, Counterfeiter vs. police).</li>
+          <li><strong>Network:</strong> The competitors are neural networks (AI models).</li>
+        </ul>
+
+        <div class="subhead">What Is Unsupervised Learning?</div>
+        <ul>
+          <li><strong>Supervised Learning:</strong> You tell the AI <em>&ldquo;This is a cat / This is a dog&rdquo;</em> (labels are provided).</li>
+          <li><strong>Unsupervised Learning:</strong> You just give data (many pictures, no labels). The GAN learns patterns by itself.</li>
+        </ul>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">What Problem Does GAN Solve?</div>
+        <p>Traditional ML models often perform Classification (cat vs. dog) or Regression (predict price). GANs solve a different problem: <strong>How can a model learn the underlying data distribution and generate new samples that resemble the training data?</strong></p>
+        <p>Given a dataset of human faces <code>x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>, &hellip;, x<sub>n</sub></code>, instead of classifying faces, GAN learns:</p>
+        <div class="formula">P<sub>data</sub>(x) &nbsp;(probability distribution of real images)</div>
+        <p>and generates new images sampled from a learned approximation of that distribution.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Generator & Discriminator -->
+  <section class="topic" id="t2">
+    <div class="topic-header">
+      <div class="topic-num">2</div>
+      <h2>The Two Important Players: Generator (G) &amp; Discriminator (D)</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">1. Generator (G) &mdash; The Creator</div>
+        <p>Job: <em>&ldquo;I want to make fake data that looks real.&rdquo;</em> (Fake human face, fake cat picture, fake artwork). Initially, input = random noise &rarr; output = blurry meaningless image. After training, output = realistic human face.</p>
+
+        <div class="subhead">2. Discriminator (D) &mdash; The Judge</div>
+        <p>Job: <em>&ldquo;I must detect whether something is real or fake.&rdquo;</em> Receives: Real image (from dataset) and Fake image (from Generator). Output is a probability: <strong>1 = definitely real</strong>, <strong>0 = definitely fake</strong>.</p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Generator (G)</div>
+        <p>Function <code>G(z)</code>: takes random noise vector <code>z = [0.2, -1.3, 0.8, ...]</code> and outputs a synthetic sample (fake face image). Maps <code>z &rarr; x</code> (<code>z</code> = latent space, <code>x</code> = generated sample).</p>
+
+        <div class="subhead">Discriminator (D)</div>
+        <p>Function <code>D(x)</code>: takes a real image OR generated image and outputs <code>0 &le; D(x) &le; 1</code> (1 = real, 0 = fake). Example: Real image &rarr; <code>D(x) = 0.95</code>; Generated image &rarr; <code>D(x) = 0.10</code>. Acts as a <strong>binary classifier</strong>.</p>
+
+        <div class="subhead">Data Flow in GAN</div>
+        <ol>
+          <li><strong>Step 1:</strong> Feed real image &rarr; Discriminator &rarr; Predict Real.</li>
+          <li><strong>Step 2:</strong> Noise <em>z</em> &rarr; Generator &rarr; Fake Image &rarr; Discriminator &rarr; Predict Fake.</li>
+          <li><strong>Step 3:</strong> Update both networks (D learns Real &rarr; 1, Fake &rarr; 0; G learns to make fake images look more real). Repeat for many epochs.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 750 185" width="750" height="185" aria-label="GAN Architecture and Data Flow">
+        <!-- Noise z -->
+        <rect x="15" y="108" width="95" height="46" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <text x="62" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Noise z</text>
+        <text x="62" y="144" text-anchor="middle" font-size="10" fill="#b45309">[0.2, -0.8, ...]</text>
+
+        <line x1="110" y1="131" x2="145" y2="131" stroke="#d97706" stroke-width="2"/><polygon points="145,126 155,131 145,136" fill="#d97706"/>
+
+        <!-- Generator -->
+        <rect x="155" y="103" width="135" height="56" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="222" y="127" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Generator (G)</text>
+        <text x="222" y="145" text-anchor="middle" font-size="10.5" fill="#3b82f6">Counterfeiter: G(z)</text>
+
+        <line x1="290" y1="131" x2="325" y2="131" stroke="#2563eb" stroke-width="2"/><polygon points="325,126 335,131 325,136" fill="#2563eb"/>
+
+        <!-- Fake Image -->
+        <rect x="335" y="108" width="105" height="46" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.8"/>
+        <text x="387" y="128" text-anchor="middle" font-size="12" font-weight="700">Fake Image</text>
+        <text x="387" y="144" text-anchor="middle" font-size="10" fill="#64748b">Synthetic x</text>
+
+        <!-- Real Image -->
+        <rect x="335" y="24" width="105" height="46" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+        <text x="387" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Real Image</text>
+        <text x="387" y="60" text-anchor="middle" font-size="10" fill="#047857">From Dataset</text>
+
+        <!-- Arrows to Discriminator -->
+        <line x1="440" y1="47" x2="485" y2="75" stroke="#059669" stroke-width="2"/>
+        <line x1="440" y1="131" x2="485" y2="103" stroke="#2563eb" stroke-width="2"/>
+
+        <!-- Discriminator -->
+        <rect x="485" y="60" width="145" height="58" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="557" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">Discriminator (D)</text>
+        <text x="557" y="102" text-anchor="middle" font-size="10.5" fill="#6d28d9">Police Officer: D(x)</text>
+
+        <line x1="630" y1="89" x2="660" y2="89" stroke="#7c3aed" stroke-width="2"/><polygon points="660,84 670,89 660,94" fill="#7c3aed"/>
+
+        <!-- Output -->
+        <rect x="670" y="62" width="70" height="54" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.8"/>
+        <text x="705" y="84" text-anchor="middle" font-size="11.5" font-weight="700">1 = Real</text>
+        <text x="705" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">0 = Fake</text>
+      </svg>
+      <div class="caption">Figure 1: GAN Architecture &amp; Data Flow &mdash; Generator transforms random noise into synthetic samples; Discriminator judges real vs. fake.</div>
+    </div>
+  </section>
+
+  <!-- 3. How They Work Together & Latent Space -->
+  <section class="topic" id="t3">
+    <div class="topic-header">
+      <div class="topic-num">3</div>
+      <h2>How They Work Together &amp; Latent Space (Random Noise)</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">Think of It as a Game (Rounds 1 &rarr; 10,000)</div>
+        <ul>
+          <li><strong>Round 1:</strong> G: &ldquo;Here&rsquo;s a face.&rdquo; &rarr; D: &ldquo;Obviously fake.&rdquo; (Generator loses).</li>
+          <li><strong>Round 100:</strong> G: &ldquo;How about this?&rdquo; &rarr; D: &ldquo;Hmm&hellip; looks better.&rdquo; (Generator improves).</li>
+          <li><strong>Round 10,000:</strong> G: &ldquo;Here&rsquo;s another face.&rdquo; &rarr; D: &ldquo;I&rsquo;m not sure whether it&rsquo;s real or fake.&rdquo; (Generator is very good!).</li>
+        </ul>
+        <p><strong>Art Student and Teacher Analogy:</strong> Student (Generator) draws a picture wanting it to look real; Teacher (Discriminator) criticizes mistakes; Student improves after thousands of corrections.</p>
+
+        <div class="subhead">Why Does GAN Start with Random Noise?</div>
+        <p>The Generator doesn&rsquo;t copy pictures. It starts with random numbers like <code>[0.2, -0.8, 1.5, ...]</code> acting like a seed, and gradually learns how to transform random noise into something realistic &mdash; like a <strong>sculptor turning a rough block of clay into a realistic statue</strong>.</p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Latent Space</div>
+        <p>The noise vector <em>z</em> comes from a latent space, usually <code>z ~ N(0, 1)</code> (normal distribution) or <code>z ~ U(-1, 1)</code> (uniform distribution), e.g., 100 random numbers mapped from <code>latent space &rarr; human face</code>.</p>
+        <p><strong>Smooth Transitions Property:</strong> Nearby latent vectors generate similar outputs (<code>z<sub>1</sub> &rarr; young face</code>, <code>z<sub>2</sub> &rarr; slightly older face</code>), creating smooth transitions in generated data.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Adversarial Learning & Minimax Objective -->
+  <section class="topic" id="t4">
+    <div class="topic-header">
+      <div class="topic-num">4</div>
+      <h2>Adversarial Learning &amp; The Minimax Objective</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">What Happens During Training? (Boxing Match)</div>
+        <ul>
+          <li><strong>Generator&rsquo;s Goal:</strong> Trick the Discriminator (<em>&ldquo;Please think my fake image is real!&rdquo;</em>).</li>
+          <li><strong>Discriminator&rsquo;s Goal:</strong> Catch the Generator (<em>&ldquo;I know that&rsquo;s fake!&rdquo;</em>).</li>
+        </ul>
+        <p>Both improve through competition &mdash; called <strong>Adversarial Training</strong>.</p>
+        <div class="subhead">When Is a Generator Good?</div>
+        <table>
+          <tr><th>Generator Quality</th><th>Discriminator Confidence</th><th>Meaning</th></tr>
+          <tr><td>Bad Generator</td><td>0.1</td><td>&ldquo;Definitely fake.&rdquo;</td></tr>
+          <tr><td>Average Generator</td><td>0.5</td><td>&ldquo;I&rsquo;m not sure.&rdquo;</td></tr>
+          <tr><td>Good Generator</td><td>0.9</td><td>&ldquo;Looks real to me.&rdquo;</td></tr>
+        </table>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Adversarial Learning (Minimax Game)</div>
+        <ul>
+          <li><strong>Discriminator Objective:</strong> Maximize <code>log D(x)</code> for real samples (predict 1) and <code>log(1 &minus; D(G(z)))</code> for fake samples (predict 0).</li>
+          <li><strong>Generator Objective:</strong> Wants <code>D(G(z))</code> to be high (classify fake as real).</li>
+        </ul>
+        <div class="subhead">Original GAN Objective Function</div>
+        <div class="formula">min<sub>G</sub> max<sub>D</sub> V(D, G) = E<sub>x~Pdata</sub>[log D(x)] + E<sub>z~Pz</sub>[log(1 &minus; D(G(z)))]</div>
+        <ul>
+          <li><strong>First Term <code>E[log D(x)]</code>:</strong> Discriminator maximizes &rarr; real images get high probability of being real.</li>
+          <li><strong>Second Term <code>E[log(1 &minus; D(G(z)))]</code>:</strong> Discriminator maximizes &rarr; generated images get low probability of being real. Generator minimizes the whole objective.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Training Procedure & Equilibrium -->
+  <section class="topic" id="t5">
+    <div class="topic-header">
+      <div class="topic-num">5</div>
+      <h2>Alternating Training &amp; Nash Equilibrium</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">When Is Training Perfect?</div>
+        <p>Ideal situation: <code>D(x) = 0.5</code> and <code>D(G(z)) = 0.5</code>. Don&rsquo;t worry about the symbols &mdash; just remember: the Discriminator becomes equally unsure about real images and fake images, and can no longer reliably tell them apart. That means the Generator has learned the real data distribution very well.</p>
+      </div>
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Training Procedure (Alternating Optimization)</div>
+        <ol>
+          <li><strong>Train Discriminator:</strong> Sample real <em>x</em> &amp; noise <em>z</em>, generate <em>G(z)</em>, compute <em>Loss<sub>D</sub></em>, update <strong>only D</strong>.</li>
+          <li><strong>Train Generator:</strong> Generate <em>G(z)</em>, pass through Discriminator <em>D(G(z))</em>, compute <em>Loss<sub>G</sub></em>, update <strong>only G</strong>.</li>
+        </ol>
+        <div class="subhead">Equilibrium State (Nash Equilibrium)</div>
+        <div class="formula">P<sub>g</sub> = P<sub>data</sub> &nbsp;&nbsp;and&nbsp;&nbsp; D(x) = 0.5</div>
+        <p>Discriminator cannot distinguish real and fake better than random guessing.</p>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 740 115" width="740" height="115" aria-label="GAN Training Progression to Equilibrium">
+        <rect x="20" y="22" width="185" height="68" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+        <text x="112" y="48" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991b1b">Round 1 (Early)</text>
+        <text x="112" y="68" text-anchor="middle" font-size="11" fill="#b91c1c">D(G(z)) &approx; 0.1 (Fake!)</text>
+
+        <line x1="205" y1="56" x2="265" y2="56" stroke="#64748b" stroke-width="2"/><polygon points="265,51 275,56 265,61" fill="#64748b"/>
+
+        <rect x="275" y="22" width="185" height="68" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <text x="367" y="48" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">Round 100 (Improving)</text>
+        <text x="367" y="68" text-anchor="middle" font-size="11" fill="#b45309">Alternating D &amp; G updates</text>
+
+        <line x1="460" y1="56" x2="520" y2="56" stroke="#059669" stroke-width="2"/><polygon points="520,51 530,56 520,61" fill="#059669"/>
+
+        <rect x="530" y="22" width="190" height="68" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="625" y="48" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065f46">Nash Equilibrium</text>
+        <text x="625" y="68" text-anchor="middle" font-size="11" fill="#047857">D(x) = D(G(z)) = 0.5</text>
+      </svg>
+      <div class="caption">Figure 2: Alternating training converges toward Nash Equilibrium where P<sub>g</sub> = P<sub>data</sub> and D(x) = 0.5.</div>
+    </div>
+  </section>
+
+  <!-- 6. Applications, Advantages & Challenges -->
+  <section class="topic" id="t6">
+    <div class="topic-header">
+      <div class="topic-num">6</div>
+      <h2>Applications, Advantages &amp; Training Challenges</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">Real-Life Applications of GANs</div>
+        <ol>
+          <li><strong>Create Human Faces:</strong> Generate people who don&rsquo;t exist (profile pictures, virtual characters).</li>
+          <li><strong>Generate Art:</strong> Paintings, digital art, creative designs.</li>
+          <li><strong>Improve Image Quality (Super Resolution):</strong> Low-resolution image &rarr; High-resolution image.</li>
+          <li><strong>Style Transfer:</strong> Photo &rarr; Painting, Day &rarr; Night, Summer &rarr; Winter.</li>
+          <li><strong>Data Augmentation:</strong> Hospital has only 1,000 X-ray images &rarr; GAN generates additional realistic images for training AI.</li>
+        </ol>
+
+        <div class="subhead">Advantages &amp; Disadvantages</div>
+        <ul>
+          <li><strong>Advantages:</strong> Produces New Data (images, videos, music), Very Realistic Results, Doesn&rsquo;t Need Labels, Flexible.</li>
+          <li><strong>Disadvantages:</strong> Hard to Train, Expensive (powerful computers &amp; time), Overfitting (too similar to training data), Bias (reflects training bias), Hard to Explain (&ldquo;black boxes&rdquo;).</li>
+        </ul>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Challenges in GAN Training (Unstable)</div>
+        <ul>
+          <li><strong>Mode Collapse:</strong> Generator produces only a few outputs (e.g., dataset has Cats, Dogs, Birds, Cars, but G outputs <em>only cats, only cats, only cats</em>).</li>
+          <li><strong>Vanishing Gradient:</strong> When D becomes too strong (<code>D(x) = 1, D(G(z)) = 0</code>), G receives almost no useful gradients and learning slows down significantly.</li>
+          <li><strong>Non-Convergence:</strong> Training oscillates instead of converging (G improves / D improves &rarr; G worsens / D worsens).</li>
+        </ul>
+        <div class="subhead">Why GANs Were Revolutionary</div>
+        <p>Before GANs, generated images were often blurry, low quality, and unrealistic. GANs introduced adversarial learning, sharper image generation, and high-quality synthesis &mdash; directly influencing DeepFake systems, AI image generation, face synthesis, style transfer, and super-resolution.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Summaries -->
+  <section class="topic" id="t7">
+    <div class="topic-header">
+      <div class="topic-num">7</div>
+      <h2>Exam-Friendly &amp; Exam-Level Summary</h2>
+    </div>
+
+    <div class="callout callout-green">
+      <strong>One-Line Memory Trick (5 Key Points):</strong><br/>
+      <strong>Generator = Counterfeiter</strong> &bull; <strong>Discriminator = Police Officer</strong> &bull; <strong>GAN = Their never-ending competition.</strong><br/>
+      1. GAN = Generative Adversarial Network &bull; 2. Generator creates fake data &bull; 3. Discriminator detects real vs. fake &bull; 4. Both compete &amp; improve each other &bull; 5. Goal: generate data indistinguishable from real data.
+    </div>
+
+    <div class="callout callout-purple">
+      <strong>Core Exam Theory Chain:</strong><br/>
+      Generator &rarr; Discriminator &rarr; Adversarial Training &rarr; Minimax Objective (<code>min<sub>G</sub> max<sub>D</sub> V(D, G)</code>) &rarr; Latent Space &rarr; Mode Collapse &rarr; Nash Equilibrium (<code>P<sub>g</sub> = P<sub>data</sub></code>, <code>D(x) = 0.5</code>).
+    </div>
+
+    <div class="glossary-grid">
+      <div class="glossary-item"><strong>Generator G(z)</strong>Takes random noise as input; produces synthetic samples; goal: fool discriminator.</div>
+      <div class="glossary-item"><strong>Discriminator D(x)</strong>Binary classifier distinguishing real vs. fake data; goal: correctly classify samples.</div>
+      <div class="glossary-item"><strong>Training</strong>Alternating optimization: Train D &rarr; Train G &rarr; Repeat.</div>
+      <div class="glossary-item"><strong>Objective</strong>min<sub>G</sub> max<sub>D</sub> V(D, G) &mdash; a minimax game between Generator and Discriminator.</div>
+      <div class="glossary-item"><strong>Ideal Outcome</strong>P<sub>g</sub> = P<sub>data</sub> and D(x) = 0.5 (generated data indistinguishable from real).</div>
+      <div class="glossary-item"><strong>Failure Modes</strong>Mode Collapse, Vanishing Gradient (D too strong), and Non-Convergence (oscillation).</div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function setMode(mode, btn) {
+    document.body.classList.remove('mode-simple', 'mode-tech');
+    if (mode === 'simple') document.body.classList.add('mode-simple');
+    if (mode === 'tech') document.body.classList.add('mode-tech');
+    document.querySelectorAll('.toolbar .btn').forEach(b => {
+      if (!b.classList.contains('btn-print')) b.classList.remove('active');
+    });
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>

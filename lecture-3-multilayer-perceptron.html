@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 3: Multilayer Perceptron (MLP) — Visual Study Notes</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #7c3aed;
+      --accent-soft: #f5f3ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 55%, #6d28d9 100%);
+      color: #fff;
+      padding: 40px 24px 32px;
+      text-align: center;
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 12px; border-radius: 999px; font-size: 0.8rem;
+      letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 10px;
+    }
+    header h1 { margin: 0 0 8px; font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; }
+    header p { margin: 0 auto; max-width: 700px; color: rgba(255, 255, 255, 0.88); font-size: 1.02rem; }
+    .toolbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 10px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 6px 13px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-print { background: var(--surface-alt); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .toc {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 22px; margin-bottom: 28px; box-shadow: var(--shadow);
+    }
+    .toc h2 { margin: 0 0 12px; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .toc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 16px; }
+    .toc a { color: var(--primary); text-decoration: none; font-size: 0.92rem; font-weight: 500; }
+    .toc a:hover { text-decoration: underline; }
+    section.topic {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow);
+    }
+    .topic-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .topic-num {
+      background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 0.9rem;
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .topic-header h2 { margin: 0; font-size: 1.3rem; letter-spacing: -0.01em; }
+    .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .dual-grid { grid-template-columns: 1fr; } }
+    .track { border-radius: 12px; padding: 18px; border: 1px solid var(--border); }
+    .track-simple { background: #fffdf7; border-color: #fde68a; }
+    .track-tech { background: #f8faff; border-color: #bfdbfe; }
+    .track-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .track-simple .track-label { background: var(--warning-soft); color: #92400e; }
+    .track-tech .track-label { background: var(--primary-soft); color: #1e40af; }
+    body.mode-simple .track-tech { display: none; }
+    body.mode-simple .dual-grid { grid-template-columns: 1fr; }
+    body.mode-tech .track-simple { display: none; }
+    body.mode-tech .dual-grid { grid-template-columns: 1fr; }
+    .formula {
+      background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 8px; padding: 10px 14px; margin: 10px 0;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 1.06rem; text-align: center;
+    }
+    .formula sub, .formula sup { font-size: 0.72em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.91rem;
+      background: var(--surface); border-radius: 8px; overflow: hidden; border: 1px solid var(--border);
+    }
+    th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); font-weight: 700; color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+    .visual-box {
+      margin-top: 18px; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; text-align: center;
+    }
+    .visual-box .caption { font-size: 0.84rem; color: var(--text-muted); margin-top: 8px; font-weight: 500; }
+    svg { max-width: 100%; height: auto; }
+    .callout { border-radius: 10px; padding: 14px 16px; margin-top: 14px; font-size: 0.95rem; }
+    .callout-green { background: var(--success-soft); border-left: 4px solid var(--success); }
+    .callout-red { background: var(--danger-soft); border-left: 4px solid var(--danger); }
+    .callout-purple { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    ul, ol { margin: 8px 0; padding-left: 20px; }
+    li { margin: 4px 0; }
+    .subhead { font-weight: 700; color: var(--text); margin: 14px 0 6px; font-size: 1rem; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 14px; }
+    .glossary-item { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .glossary-item strong { display: block; color: var(--primary); margin-bottom: 4px; }
+    @media print {
+      .toolbar { display: none; }
+      body { background: #fff; }
+      section.topic, .toc { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Computational Intelligence &bull; Lecture 3</div>
+  <h1>Multilayer Perceptron (MLP): Complete Visual Study Notes</h1>
+  <p>Full <strong>Simple Intuition</strong> (every everyday analogy and step preserved) side-by-side with <strong>IT &amp; Exam View</strong> (formulas, backpropagation, gradient descent, and diagnostics).</p>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-group">
+    <span style="font-size:0.85rem;font-weight:700;color:var(--text-muted);">View Mode:</span>
+    <button class="btn active" onclick="setMode('both', this)">Both Tracks</button>
+    <button class="btn" onclick="setMode('simple', this)">Simple Intuition Only</button>
+    <button class="btn" onclick="setMode('tech', this)">IT / Exam Only</button>
+  </div>
+  <div class="toolbar-group">
+    <button class="btn btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <nav class="toc">
+    <h2>Quick Navigation</h2>
+    <div class="toc-grid">
+      <a href="#t1">1. Why MLP &amp; Architecture</a>
+      <a href="#t2">2. Weights, Bias, Forward Pass &amp; Sigmoid</a>
+      <a href="#t3">3. Training, Loss &amp; Backpropagation</a>
+      <a href="#t4">4. Gradient Descent &amp; Learning Rate (&eta;)</a>
+      <a href="#t5">5. Types of Gradient Descent</a>
+      <a href="#t6">6. Training, Validation, Testing &amp; Stopping</a>
+      <a href="#t7">7. Local Minimum, Underfitting &amp; Overfitting</a>
+      <a href="#t8">8. Exam Summary &amp; Big Picture</a>
+    </div>
+  </nav>
+
+  <!-- 1. Why MLP & Architecture -->
+  <section class="topic" id="t1">
+    <div class="topic-header">
+      <div class="topic-num">1</div>
+      <h2>Why Multilayer Perceptron (MLP) &amp; Architecture</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">What problem are we trying to solve?</div>
+        <p>Imagine you&rsquo;re teaching a child to recognize: Cats vs. Dogs, Spam vs. Real Email, Sick vs. Healthy Patient. A simple neural network (Perceptron) can only solve very simple problems. But real life is complicated &mdash; a dog might be brown, white, big, small, fluffy, or short-haired. There isn&rsquo;t one simple rule. So we need a smarter neural network called a <strong>Multilayer Perceptron (MLP)</strong>.</p>
+
+        <div class="subhead">What is an MLP? (Think of it as a Factory)</div>
+        <ul>
+          <li><strong>Input Layer = Raw Materials:</strong> Example: identifying an animal &mdash; Number of legs, Has fur?, Tail length, Weight.</li>
+          <li><strong>Hidden Layer = Workers in the Factory:</strong> Looks at patterns. Worker 1 notices <em>&ldquo;This animal has fur.&rdquo;</em> Worker 2 notices <em>&ldquo;This animal is large.&rdquo;</em> Worker 3 notices <em>&ldquo;This animal has a long tail.&rdquo;</em> Each worker contributes a little information.</li>
+          <li><strong>Output Layer = Final Decision:</strong> The final worker decides: Dog, Cat, or Rabbit.</li>
+        </ul>
+
+        <div class="subhead">Why do we need Hidden Layers?</div>
+        <p>Imagine trying to recognize a face. You don&rsquo;t decide immediately. Your brain first notices eyes, nose, mouth, and face shape, then combines those observations. The hidden layer works exactly like this. Without hidden layers, the network cannot learn complicated patterns very well.</p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Why Multilayer Perceptron?</div>
+        <p>A single-layer perceptron can only solve <strong>linearly separable</strong> problems (where two classes can be separated by a single straight line or hyperplane). Many real-world problems are non-linear (Image recognition, Speech recognition, Medical diagnosis, Fraud detection), so we use an MLP to learn more complex decision boundaries.</p>
+
+        <div class="subhead">Architecture of an MLP</div>
+        <ul>
+          <li><strong>Input Layer:</strong> Receives features from the dataset (e.g., for student performance: Attendance, Study Hours, Assignment Marks &mdash; one neuron per feature).</li>
+          <li><strong>Hidden Layer:</strong> Performs feature transformation. Each neuron receives inputs, multiplies by weights, adds bias, and applies an activation function: <code>z = &Sigma;(w<sub>i</sub>x<sub>i</sub>) + b</code>, <code>a = f(z)</code>.</li>
+          <li><strong>Output Layer:</strong> Produces final prediction &mdash; Binary Classification (Spam / Not Spam: 0 or 1) or Multi-class Classification (Cat, Dog, Rabbit: one neuron per class).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 740 215" width="740" height="215" aria-label="MLP Architecture and Linear vs XOR">
+        <rect x="15" y="15" width="380" height="185" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="205" y="38" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">MLP Architecture (3 Layers)</text>
+        <g stroke="#cbd5e1" stroke-width="1.3">
+          <line x1="75" y1="70" x2="195" y2="65"/><line x1="75" y1="70" x2="195" y2="110"/><line x1="75" y1="70" x2="195" y2="155"/>
+          <line x1="75" y1="115" x2="195" y2="65"/><line x1="75" y1="115" x2="195" y2="110"/><line x1="75" y1="115" x2="195" y2="155"/>
+          <line x1="75" y1="160" x2="195" y2="65"/><line x1="75" y1="160" x2="195" y2="110"/><line x1="75" y1="160" x2="195" y2="155"/>
+          <line x1="215" y1="65" x2="325" y2="90"/><line x1="215" y1="65" x2="325" y2="135"/>
+          <line x1="215" y1="110" x2="325" y2="90"/><line x1="215" y1="110" x2="325" y2="135"/>
+          <line x1="215" y1="155" x2="325" y2="90"/><line x1="215" y1="155" x2="325" y2="135"/>
+        </g>
+        <circle cx="70" cy="70" r="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <circle cx="70" cy="115" r="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <circle cx="70" cy="160" r="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="70" y="190" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">Input (Raw)</text>
+        <circle cx="205" cy="65" r="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <circle cx="205" cy="110" r="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <circle cx="205" cy="155" r="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="205" y="190" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">Hidden (Patterns)</text>
+        <circle cx="330" cy="90" r="15" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <circle cx="330" cy="135" r="15" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="330" y="190" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">Output</text>
+
+        <rect x="415" y="15" width="310" height="185" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="570" y="38" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Why Hidden Layers? (XOR Problem)</text>
+        <line x1="475" y1="160" x2="665" y2="160" stroke="#94a3b8" stroke-width="1.3"/>
+        <line x1="475" y1="160" x2="475" y2="55" stroke="#94a3b8" stroke-width="1.3"/>
+        <circle cx="505" cy="140" r="8" fill="#2563eb"/>
+        <circle cx="625" cy="75" r="8" fill="#2563eb"/>
+        <rect x="497" y="67" width="16" height="16" fill="#dc2626"/>
+        <rect x="617" y="132" width="16" height="16" fill="#dc2626"/>
+        <path d="M 480 112 Q 565 110 565 58" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="5,4"/>
+        <path d="M 565 162 Q 565 110 655 110" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="5,4"/>
+        <text x="570" y="185" text-anchor="middle" font-size="11" fill="#5b21b6">One straight line fails &rarr; MLP learns curved regions</text>
+      </svg>
+      <div class="caption">Figure 1: MLP adds hidden layers so the network can learn non-linear patterns like XOR.</div>
+    </div>
+  </section>
+
+  <!-- 2. Weights, Bias, Forward Pass & Sigmoid -->
+  <section class="topic" id="t2">
+    <div class="topic-header">
+      <div class="topic-num">2</div>
+      <h2>Weights, Bias, Forward Propagation &amp; Sigmoid</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">What are Weights?</div>
+        <p>Weights represent importance. Example: when identifying a bird, <strong>Has wings</strong> &rarr; Very important; <strong>Color of feet</strong> &rarr; Less important. Higher weight = more important; Lower weight = less important.</p>
+
+        <div class="subhead">Why Are Weights Random at the Beginning?</div>
+        <p>Imagine a classroom. If every student starts with the exact same opinion, nobody explores different ideas. Random weights allow different neurons to learn different patterns so the network can discover useful information.</p>
+
+        <div class="subhead">What is the Sigmoid Function?</div>
+        <p>Don&rsquo;t worry about the formula. Think of it as a machine that converts any number into a value between <strong>0 and 1</strong>: <code>0.99</code> = very likely yes, <code>0.01</code> = very likely no, <code>0.50</code> = unsure. So it helps the network make decisions.</p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Weights &amp; Bias</div>
+        <p>Weights determine the strength of connections between neurons (e.g., <code>Study Hours &rarr; 0.8</code>, <code>Attendance &rarr; 0.6</code>, <code>Favorite Color &rarr; 0.02</code>). The network learns that study hours are important, attendance is somewhat important, and favorite color is irrelevant; training aims to find optimal weights.</p>
+        <p><strong>Bias</strong> allows the model to shift the decision boundary: without bias <code>Output = Wx</code>, with bias <code>Output = Wx + b</code>. Bias gives additional flexibility when fitting data (intercept in linear regression).</p>
+
+        <div class="subhead">Forward Propagation</div>
+        <p>The process of generating predictions (Input Layer &rarr; Hidden Layer &rarr; Output Layer):</p>
+        <ol>
+          <li>Receive inputs (<code>x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub></code>).</li>
+          <li>Calculate weighted sum: <code>z = &Sigma;(w<sub>i</sub>x<sub>i</sub>) + b</code>.</li>
+          <li>Apply activation function: <code>a = f(z)</code>.</li>
+          <li>Pass result to next layer until output layer produces prediction.</li>
+        </ol>
+
+        <div class="subhead">Activation Functions (Sigmoid)</div>
+        <p>Without activation functions, an MLP behaves like a linear model regardless of the number of layers (cannot solve XOR). Sigmoid introduces non-linearity:</p>
+        <div class="formula">f(x) = 1 / (1 + e<sup>&minus;x</sup>) &nbsp;&nbsp;(Output range: 0 to 1)</div>
+        <p>Used for binary classification; smooth, differentiable, saturates at extreme values.</p>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 740 120" width="740" height="120" aria-label="Forward Propagation Pipeline">
+        <rect x="15" y="28" width="120" height="58" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="75" y="53" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">1. Inputs</text>
+        <text x="75" y="71" text-anchor="middle" font-size="11" fill="#3b82f6">x&#8321;, x&#8322;, x&#8323;</text>
+        <line x1="135" y1="57" x2="170" y2="57" stroke="#64748b" stroke-width="2"/>
+        <polygon points="170,52 180,57 170,62" fill="#64748b"/>
+        <rect x="180" y="28" width="165" height="58" rx="10" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+        <text x="262" y="53" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">2. Weighted Sum + b</text>
+        <text x="262" y="71" text-anchor="middle" font-size="11" fill="#64748b">z = &Sigma;(w&#7522;x&#7522;) + b</text>
+        <line x1="345" y1="57" x2="380" y2="57" stroke="#7c3aed" stroke-width="2"/>
+        <polygon points="380,52 390,57 380,62" fill="#7c3aed"/>
+        <rect x="390" y="28" width="155" height="58" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="467" y="53" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">3. Sigmoid f(z)</text>
+        <text x="467" y="71" text-anchor="middle" font-size="11" fill="#6d28d9">Squashes to (0, 1)</text>
+        <line x1="545" y1="57" x2="580" y2="57" stroke="#059669" stroke-width="2"/>
+        <polygon points="580,52 590,57 580,62" fill="#059669"/>
+        <rect x="590" y="28" width="135" height="58" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="657" y="53" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">4. Prediction</text>
+        <text x="657" y="71" text-anchor="middle" font-size="11" fill="#047857">Pass to next layer</text>
+      </svg>
+      <div class="caption">Figure 2: Forward Propagation &mdash; information flows forward from inputs through weighted sums and Sigmoid activations.</div>
+    </div>
+  </section>
+
+  <!-- 3. Training, Loss & Backpropagation -->
+  <section class="topic" id="t3">
+    <div class="topic-header">
+      <div class="topic-num">3</div>
+      <h2>Training, Loss Function &amp; Backpropagation</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">What is Training?</div>
+        <p>Showing examples until the network learns &mdash; just like teaching a child: Picture 1 &rarr; Cat, Picture 2 &rarr; Cat, Picture 3 &rarr; Dog, Picture 4 &rarr; Dog. After thousands of examples, it recognizes animals by itself.</p>
+
+        <div class="subhead">What is Loss (Error)?</div>
+        <p>Loss measures <em>&ldquo;How wrong was the prediction?&rdquo;</em> Actual = Cat: Prediction Cat = 95% (Small error), Prediction Cat = 10% (Big error). The bigger the mistake, the bigger the loss.</p>
+
+        <div class="subhead">What is Backpropagation? (Basketball Analogy)</div>
+        <p>Backpropagation is how the neural network learns from mistakes. Think of learning basketball: First try you shoot and miss &rarr; <em>&ldquo;I threw too far,&rdquo;</em> so next time throw softer. Second try closer, still miss. Third try adjust again &rarr; Score! It learns by: Make a prediction &rarr; Check if it&rsquo;s wrong &rarr; Adjust itself &rarr; Try again, over and over.</p>
+
+        <div class="subhead">The 4-Step Learning Process</div>
+        <ol>
+          <li><strong>Step 1: Give an Input</strong> (e.g., a picture of a cat).</li>
+          <li><strong>Step 2: Forward Pass</strong> (Input &rarr; Hidden &rarr; Output; maybe Dog = 80%, Cat = 20% &rarr; wrong!).</li>
+          <li><strong>Step 3: Calculate Error</strong> (Actual = Cat vs. Prediction = Dog; Difference = Error).</li>
+          <li><strong>Step 4: Backward Pass</strong> (Network goes backward asking <em>&ldquo;Which connections caused the mistake?&rdquo;</em> and adjusts them &mdash; error travels backward = <strong>Back-propagation</strong>).</li>
+        </ol>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Training an MLP</div>
+        <p>Training means adjusting weights and biases to minimize prediction error: <code>Forward Pass &rarr; Error Calculation &rarr; Backpropagation &rarr; Weight Update &rarr; Repeat</code>.</p>
+
+        <div class="subhead">Loss Function</div>
+        <p>Measures prediction error. Actual = 1, Prediction = 0.95 &rarr; low loss; Prediction = 0.10 &rarr; high loss. Goal: <strong>Minimize Loss</strong>.</p>
+
+        <div class="subhead">Backpropagation</div>
+        <p>The learning algorithm used in MLPs to determine how much each weight contributed to the final error:</p>
+        <ol>
+          <li>Perform forward propagation.</li>
+          <li>Calculate error.</li>
+          <li>Propagate error backward through the network.</li>
+          <li>Compute gradients (using the <strong>chain rule</strong> from calculus).</li>
+          <li>Update weights.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 740 165" width="740" height="165" aria-label="Training Cycle: Forward Pass and Backpropagation">
+        <rect x="25" y="25" width="140" height="48" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="95" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Forward Pass</text>
+        <line x1="165" y1="49" x2="215" y2="49" stroke="#2563eb" stroke-width="2"/>
+        <polygon points="215,44 225,49 215,54" fill="#2563eb"/>
+        <rect x="225" y="25" width="140" height="48" rx="10" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+        <text x="295" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Prediction</text>
+        <line x1="365" y1="49" x2="415" y2="49" stroke="#dc2626" stroke-width="2"/>
+        <polygon points="415,44 425,49 415,54" fill="#dc2626"/>
+        <rect x="425" y="25" width="160" height="48" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="505" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">Loss (Error)</text>
+        <text x="505" y="64" text-anchor="middle" font-size="11" fill="#b91c1c">Actual vs. Predicted</text>
+        <line x1="505" y1="73" x2="505" y2="97" stroke="#7c3aed" stroke-width="2"/>
+        <polygon points="500,97 505,107 510,97" fill="#7c3aed"/>
+        <rect x="375" y="107" width="210" height="48" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="480" y="129" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">Backpropagation</text>
+        <text x="480" y="145" text-anchor="middle" font-size="11" fill="#6d28d9">Compute gradients (&part;E/&part;w)</text>
+        <line x1="375" y1="131" x2="295" y2="131" stroke="#059669" stroke-width="2"/>
+        <polygon points="295,126 285,131 295,136" fill="#059669"/>
+        <rect x="115" y="107" width="170" height="48" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="200" y="129" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">Update Weights</text>
+        <text x="200" y="145" text-anchor="middle" font-size="11" fill="#047857">Gradient Descent</text>
+        <path d="M 115 131 L 60 131 L 60 83" fill="none" stroke="#059669" stroke-width="2"/>
+        <polygon points="55,83 60,73 65,83" fill="#059669"/>
+      </svg>
+      <div class="caption">Figure 3: The MLP Training Loop &mdash; Forward Pass, Loss, Backpropagation, and Weight Update.</div>
+    </div>
+  </section>
+
+  <!-- 4. Gradient Descent & Learning Rate -->
+  <section class="topic" id="t4">
+    <div class="topic-header">
+      <div class="topic-num">4</div>
+      <h2>Gradient Descent &amp; Learning Rate (&eta;)</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">What is Gradient Descent?</div>
+        <p>Think of <strong>climbing down a hill blindfolded</strong>. Your goal: reach the lowest point. You take a step &mdash; if the ground goes downward, keep moving; if it goes upward, change direction. Eventually you reach the bottom. The neural network does the same, adjusting weights to reduce error until it reaches a minimum error point.</p>
+        <div class="subhead">Learning Rate (&eta;)</div>
+        <p>Think of it as <strong>step size</strong>:</p>
+        <ul>
+          <li><strong>Too Large:</strong> You jump down the hill &rarr; may overshoot.</li>
+          <li><strong>Too Small:</strong> Tiny baby steps &rarr; learning becomes very slow.</li>
+          <li><strong>Just Right:</strong> Steady progress &rarr; fast and accurate.</li>
+        </ul>
+      </div>
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <p><strong>Gradient Descent</strong> is the optimization algorithm that minimizes loss:</p>
+        <div class="formula">w<sub>new</sub> = w<sub>old</sub> &minus; &eta; (&part;E / &part;w)</div>
+        <p>where <em>E</em> = error, <em>&eta;</em> = learning rate, <em>&part;E/&part;w</em> = gradient. The negative sign means moving in the direction that reduces error.</p>
+        <ul>
+          <li><strong>Too Large (&eta; = 1.0):</strong> Overshooting, unstable training, failure to converge.</li>
+          <li><strong>Too Small (&eta; = 0.00001):</strong> Extremely slow learning, long training time.</li>
+          <li><strong>Good Learning Rate:</strong> Stable convergence, faster learning.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 740 200" width="740" height="200" aria-label="Learning Rate Comparison">
+        <rect x="15" y="15" width="225" height="170" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="127" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#d97706">Too Small (&eta; tiny)</text>
+        <path d="M 40 60 Q 127 215 215 60" fill="none" stroke="#94a3b8" stroke-width="2"/>
+        <circle cx="52" cy="80" r="4" fill="#d97706"/><circle cx="60" cy="92" r="4" fill="#d97706"/><circle cx="69" cy="103" r="4" fill="#d97706"/><circle cx="78" cy="113" r="4" fill="#d97706"/>
+        <text x="127" y="172" text-anchor="middle" font-size="11" fill="#64748b">Very slow progress</text>
+
+        <rect x="257" y="15" width="225" height="170" rx="10" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+        <text x="370" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#059669">Just Right (Optimal &eta;)</text>
+        <path d="M 282 60 Q 370 215 458 60" fill="none" stroke="#94a3b8" stroke-width="2"/>
+        <circle cx="295" cy="81" r="4.5" fill="#059669"/><circle cx="322" cy="115" r="4.5" fill="#059669"/><circle cx="350" cy="133" r="4.5" fill="#059669"/><circle cx="370" cy="138" r="5" fill="#065f46"/>
+        <text x="370" y="172" text-anchor="middle" font-size="11" fill="#047857">Reaches minimum smoothly</text>
+
+        <rect x="500" y="15" width="225" height="170" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="612" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626">Too Large (&eta; huge)</text>
+        <path d="M 525 60 Q 612 215 700 60" fill="none" stroke="#94a3b8" stroke-width="2"/>
+        <polyline points="540,84 678,94 532,68 692,70" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+        <circle cx="540" cy="84" r="4" fill="#dc2626"/><circle cx="678" cy="94" r="4" fill="#dc2626"/><circle cx="532" cy="68" r="4" fill="#dc2626"/>
+        <text x="612" y="172" text-anchor="middle" font-size="11" fill="#b91c1c">Overshoots &amp; diverges</text>
+      </svg>
+      <div class="caption">Figure 4: Effect of Learning Rate (&eta;) on Gradient Descent convergence.</div>
+    </div>
+  </section>
+
+  <!-- 5. Types of Gradient Descent -->
+  <section class="topic" id="t5">
+    <div class="topic-header">
+      <div class="topic-num">5</div>
+      <h2>Types of Gradient Descent</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <ul>
+          <li><strong>A. Stochastic Gradient Descent (SGD):</strong> Learn after every example (Student 1 &rarr; Update, Student 2 &rarr; Update, Student 3 &rarr; Update). Very frequent updates.</li>
+          <li><strong>B. Batch Gradient Descent:</strong> Look at ALL examples first, then update once (100 students &rarr; Analyze all &rarr; One update).</li>
+          <li><strong>C. Mini-Batch Gradient Descent:</strong> A compromise (10 students &rarr; Update, 10 students &rarr; Update). Commonly used today.</li>
+        </ul>
+      </div>
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <table>
+          <tr><th>Type</th><th>How It Works</th><th>Pros / Cons</th></tr>
+          <tr><td><strong>Batch GD</strong></td><td>Uses entire dataset before 1 update</td><td>+ Stable / &minus; Slow on large datasets</td></tr>
+          <tr><td><strong>SGD</strong></td><td>Updates after every sample</td><td>+ Faster updates, less memory / &minus; Noisy gradients</td></tr>
+          <tr><td><strong>Mini-Batch GD</strong></td><td>Small batches (e.g., 32 samples)</td><td>+ Faster than Batch, more stable than SGD (most used)</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Training, Validation, Testing & Stopping -->
+  <section class="topic" id="t6">
+    <div class="topic-header">
+      <div class="topic-num">6</div>
+      <h2>Training, Validation, Testing &amp; Stopping</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">Training and Testing (Two Stages)</div>
+        <ul>
+          <li><strong>Stage 1: Training:</strong> The network studies (Cat picture &rarr; Cat, Dog picture &rarr; Dog). Like learning in class.</li>
+          <li><strong>Stage 2: Testing:</strong> Give it NEW pictures it never saw before. If it still says Cat &rarr; Cat and Dog &rarr; Dog, it has learned successfully. Like taking an exam.</li>
+        </ul>
+        <div class="subhead">When Should Training Stop?</div>
+        <ul>
+          <li><strong>Method 1:</strong> Stop when error becomes very small.</li>
+          <li><strong>Method 2:</strong> Use a <strong>Validation Set</strong> (think of it as a mock exam) &mdash; periodically test on unseen data to check whether learning is improving.</li>
+        </ul>
+      </div>
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Training, Validation &amp; Testing</div>
+        <ul>
+          <li><strong>Training Set:</strong> Used to learn weights.</li>
+          <li><strong>Validation Set:</strong> Used during training to monitor performance; helps hyperparameter tuning and early stopping.</li>
+          <li><strong>Test Set:</strong> Used after training; provides an unbiased evaluation of the model.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Problems -->
+  <section class="topic" id="t7">
+    <div class="topic-header">
+      <div class="topic-num">7</div>
+      <h2>What Problems Can Occur? (Local Minima, Underfitting &amp; Overfitting)</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <ul>
+          <li><strong>Local Minimum:</strong> Imagine hiking in fog. You reach a valley that looks like the lowest point, but another valley nearby is even lower &mdash; you just can&rsquo;t see it. The network can get trapped like this.</li>
+          <li><strong>Too Few Neurons (Underfitting):</strong> Network too simple; cannot learn enough.</li>
+          <li><strong>Too Many Neurons (Overfitting):</strong> The network memorizes training data &mdash; like a student memorizing answers without understanding.</li>
+        </ul>
+      </div>
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <ul>
+          <li><strong>Underfitting:</strong> Model is too simple (e.g., too few neurons). Characteristics: <em>High training error, High testing error</em>.</li>
+          <li><strong>Overfitting:</strong> Model memorizes training data. Characteristics: <em>Low training error, High testing error</em> (performs well on known data, poorly on unseen data).</li>
+          <li><strong>Local Minima:</strong> The loss function may contain multiple minima; gradient descent may converge to a local minimum rather than the global minimum, preventing finding the absolute best solution.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 740 190" width="740" height="190" aria-label="Underfitting vs Overfitting and Local Minima">
+        <rect x="15" y="15" width="350" height="160" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="190" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Underfitting vs. Good Fit vs. Overfitting</text>
+        <line x1="35" y1="125" x2="115" y2="85" stroke="#d97706" stroke-width="2.5"/>
+        <circle cx="45" cy="130" r="3.5" fill="#475569"/><circle cx="65" cy="105" r="3.5" fill="#475569"/><circle cx="85" cy="85" r="3.5" fill="#475569"/><circle cx="105" cy="95" r="3.5" fill="#475569"/>
+        <text x="75" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">Underfitting</text>
+        <path d="M 150 132 Q 190 70 230 100" fill="none" stroke="#059669" stroke-width="2.5"/>
+        <circle cx="155" cy="130" r="3.5" fill="#475569"/><circle cx="175" cy="102" r="3.5" fill="#475569"/><circle cx="198" cy="86" r="3.5" fill="#475569"/><circle cx="222" cy="98" r="3.5" fill="#475569"/>
+        <text x="190" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">Good Fit</text>
+        <polyline points="265,130 280,92 295,115 310,75 328,118 345,88" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+        <circle cx="265" cy="130" r="3.5" fill="#475569"/><circle cx="280" cy="92" r="3.5" fill="#475569"/><circle cx="310" cy="75" r="3.5" fill="#475569"/><circle cx="345" cy="88" r="3.5" fill="#475569"/>
+        <text x="305" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Overfitting</text>
+
+        <rect x="385" y="15" width="340" height="160" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="555" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Local Minimum vs. Global Minimum</text>
+        <path d="M 410 62 Q 445 145 480 102 Q 515 65 555 135 Q 605 170 665 62" fill="none" stroke="#7c3aed" stroke-width="2.8"/>
+        <circle cx="456" cy="112" r="5" fill="#d97706"/>
+        <text x="456" y="135" text-anchor="middle" font-size="10.5" font-weight="700" fill="#d97706">Local Min (Trapped)</text>
+        <circle cx="585" cy="148" r="5.5" fill="#059669"/>
+        <text x="595" y="165" text-anchor="middle" font-size="10.5" font-weight="700" fill="#059669">Global Min (Goal)</text>
+      </svg>
+      <div class="caption">Figure 5: Model complexity issues (Underfitting vs. Overfitting) and optimization traps (Local Minimum).</div>
+    </div>
+  </section>
+
+  <!-- 8. Exam Summary & Big Picture -->
+  <section class="topic" id="t8">
+    <div class="topic-header">
+      <div class="topic-num">8</div>
+      <h2>The Big Picture &amp; Final Exam Summary</h2>
+    </div>
+
+    <div class="visual-box" style="margin-top:0;margin-bottom:18px;">
+      <svg viewBox="0 0 760 110" width="760" height="110" aria-label="MLP End-to-End Concept Flow">
+        <rect x="10" y="25" width="115" height="55" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+        <text x="67" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Input Data</text>
+        <text x="67" y="65" text-anchor="middle" font-size="10.5" fill="#3b82f6">Features X</text>
+        <line x1="125" y1="52" x2="150" y2="52" stroke="#2563eb" stroke-width="2"/>
+        <polygon points="150,47 160,52 150,57" fill="#2563eb"/>
+        <rect x="160" y="25" width="135" height="55" rx="9" fill="#fff" stroke="#2563eb" stroke-width="1.8"/>
+        <text x="227" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Forward Pass</text>
+        <text x="227" y="65" text-anchor="middle" font-size="10.5" fill="#64748b">Predict output</text>
+        <line x1="295" y1="52" x2="320" y2="52" stroke="#dc2626" stroke-width="2"/>
+        <polygon points="320,47 330,52 320,57" fill="#dc2626"/>
+        <rect x="330" y="25" width="115" height="55" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+        <text x="387" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">Loss</text>
+        <text x="387" y="65" text-anchor="middle" font-size="10.5" fill="#b91c1c">Measure error</text>
+        <line x1="445" y1="52" x2="470" y2="52" stroke="#7c3aed" stroke-width="2"/>
+        <polygon points="470,47 480,52 470,57" fill="#7c3aed"/>
+        <rect x="480" y="25" width="130" height="55" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+        <text x="545" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="#4c1d95">Backprop</text>
+        <text x="545" y="65" text-anchor="middle" font-size="10.5" fill="#6d28d9">Compute gradients</text>
+        <line x1="610" y1="52" x2="635" y2="52" stroke="#059669" stroke-width="2"/>
+        <polygon points="635,47 645,52 635,57" fill="#059669"/>
+        <rect x="645" y="25" width="105" height="55" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+        <text x="697" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Update w</text>
+        <text x="697" y="65" text-anchor="middle" font-size="10.5" fill="#047857">Gradient Descent</text>
+      </svg>
+      <div class="caption">Figure 6: Relationship Between Concepts (Input Data &rarr; Forward Propagation &rarr; Prediction &rarr; Loss &rarr; Backpropagation &rarr; Gradient Calculation &rarr; Gradient Descent &rarr; Weight Update &rarr; Repeat Until Loss Is Small).</div>
+    </div>
+
+    <div class="callout callout-green">
+      <strong>Simple Way to Remember the Whole Lecture:</strong><br/>
+      MLP is like teaching a student. The student makes a prediction, checks the mistake, learns from the mistake using backpropagation, and gradually improves through gradient descent until the errors become small.
+    </div>
+
+    <div class="callout callout-purple">
+      <strong>One-Sentence IT-Student Summary:</strong><br/>
+      An MLP is a feedforward neural network that learns complex non-linear relationships by performing forward propagation to make predictions, calculating loss, using backpropagation to compute gradients, and applying gradient descent to iteratively update weights and biases until the error is minimized.
+    </div>
+
+    <h3 style="margin-top:20px;margin-bottom:6px;">Final Exam Revision Summary</h3>
+    <div class="glossary-grid">
+      <div class="glossary-item"><strong>Multilayer Perceptron (MLP)</strong>A feedforward neural network consisting of Input layer, one or more Hidden layers, and Output layer (used for classification &amp; prediction).</div>
+      <div class="glossary-item"><strong>Forward Propagation</strong>Computes predictions using current weights and biases.</div>
+      <div class="glossary-item"><strong>Activation Function</strong>Introduces non-linearity into the network (e.g. Sigmoid).</div>
+      <div class="glossary-item"><strong>Weights</strong>Values that represent how important a connection is.</div>
+      <div class="glossary-item"><strong>Loss Function</strong>Measures prediction error.</div>
+      <div class="glossary-item"><strong>Backpropagation</strong>Learning from mistakes; computes gradients by propagating error backward through the network.</div>
+      <div class="glossary-item"><strong>Gradient Descent</strong>Optimization algorithm that updates weights step by step to minimize loss (Batch, Stochastic/SGD, Mini-Batch).</div>
+      <div class="glossary-item"><strong>Learning Rate (&eta;)</strong>Controls the magnitude of weight updates.</div>
+      <div class="glossary-item"><strong>Main Problems</strong>Underfitting, Overfitting, Local minima, Sensitive to starting weights, Poor learning-rate selection.</div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function setMode(mode, btn) {
+    document.body.classList.remove('mode-simple', 'mode-tech');
+    if (mode === 'simple') document.body.classList.add('mode-simple');
+    if (mode === 'tech') document.body.classList.add('mode-tech');
+    document.querySelectorAll('.toolbar .btn').forEach(b => {
+      if (!b.classList.contains('btn-print')) b.classList.remove('active');
+    });
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture 2: Neural Networks — Visual Study Notes</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #7c3aed;
+      --accent-soft: #f5f3ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 55%, #6d28d9 100%);
+      color: #fff;
+      padding: 40px 24px 32px;
+      text-align: center;
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    header h1 { margin: 0 0 8px; font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; }
+    header p { margin: 0 auto; max-width: 700px; color: rgba(255, 255, 255, 0.88); font-size: 1.02rem; }
+    .toolbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 6px 13px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-print { background: var(--surface-alt); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .toc {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 22px; margin-bottom: 28px; box-shadow: var(--shadow);
+    }
+    .toc h2 { margin: 0 0 12px; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .toc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 16px; }
+    .toc a { color: var(--primary); text-decoration: none; font-size: 0.92rem; font-weight: 500; }
+    .toc a:hover { text-decoration: underline; }
+    section.topic {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow);
+    }
+    .topic-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .topic-num {
+      background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 0.9rem;
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .topic-header h2 { margin: 0; font-size: 1.3rem; letter-spacing: -0.01em; }
+    .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .dual-grid { grid-template-columns: 1fr; } }
+    .track { border-radius: 12px; padding: 18px; border: 1px solid var(--border); }
+    .track-simple { background: #fffdf7; border-color: #fde68a; }
+    .track-tech { background: #f8faff; border-color: #bfdbfe; }
+    .track-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .track-simple .track-label { background: var(--warning-soft); color: #92400e; }
+    .track-tech .track-label { background: var(--primary-soft); color: #1e40af; }
+    body.mode-simple .track-tech { display: none; }
+    body.mode-simple .dual-grid { grid-template-columns: 1fr; }
+    body.mode-tech .track-simple { display: none; }
+    body.mode-tech .dual-grid { grid-template-columns: 1fr; }
+    .formula {
+      background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 8px; padding: 10px 14px; margin: 10px 0;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 1.06rem; text-align: center;
+    }
+    .formula sub, .formula sup { font-size: 0.72em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.91rem;
+      background: var(--surface); border-radius: 8px; overflow: hidden; border: 1px solid var(--border);
+    }
+    th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); font-weight: 700; color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+    .visual-box {
+      margin-top: 18px; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; text-align: center;
+    }
+    .visual-box .caption { font-size: 0.84rem; color: var(--text-muted); margin-top: 8px; font-weight: 500; }
+    svg { max-width: 100%; height: auto; }
+    .callout { border-radius: 10px; padding: 14px 16px; margin-top: 14px; font-size: 0.95rem; }
+    .callout-green { background: var(--success-soft); border-left: 4px solid var(--success); }
+    .callout-red { background: var(--danger-soft); border-left: 4px solid var(--danger); }
+    .callout-purple { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    ul, ol { margin: 8px 0; padding-left: 20px; }
+    li { margin: 4px 0; }
+    .subhead { font-weight: 700; color: var(--text); margin: 14px 0 6px; font-size: 1rem; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 14px; }
+    .glossary-item { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .glossary-item strong { display: block; color: var(--primary); margin-bottom: 4px; }
+    @media print {
+      .toolbar { display: none; }
+      body { background: #fff; }
+      section.topic, .toc { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Computational Intelligence &bull; Lecture 2</div>
+  <h1>Neural Networks: Complete Visual Study Notes</h1>
+  <p>Full <strong>Simple Intuition</strong> (every analogy, table, and example preserved) side-by-side with <strong>IT &amp; Exam View</strong> (formulas, pipelines, and diagrams).</p>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-group">
+    <span style="font-size:0.85rem;font-weight:700;color:var(--text-muted);">View Mode:</span>
+    <button class="btn active" onclick="setMode('both', this)">Both Tracks</button>
+    <button class="btn" onclick="setMode('simple', this)">Simple Intuition Only</button>
+    <button class="btn" onclick="setMode('tech', this)">IT / Exam Only</button>
+  </div>
+  <div class="toolbar-group">
+    <button class="btn btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <nav class="toc">
+    <h2>Quick Navigation</h2>
+    <div class="toc-grid">
+      <a href="#t1">1. What is a Neural Network?</a>
+      <a href="#t2">2. Artificial Neuron, Weights &amp; Bias</a>
+      <a href="#t3">3. Linear vs. Nonlinear Problems</a>
+      <a href="#t4">4. Feature Cross vs. Auto-Learning</a>
+      <a href="#t5">5. Activation Functions (Sigmoid &amp; ReLU)</a>
+      <a href="#t6">6. Neural Network Structure &amp; Power</a>
+      <a href="#t7">7. Binary, Multi-Class &amp; Softmax</a>
+      <a href="#t8">8. Exam-Friendly Summary &amp; Big Picture</a>
+    </div>
+  </nav>
+
+  <!-- 1. What is a Neural Network -->
+  <section class="topic" id="t1">
+    <div class="topic-header">
+      <div class="topic-num">1</div>
+      <h2>What is a Neural Network?</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <p>Imagine you&rsquo;re trying to decide: <strong>&ldquo;Should I bring an umbrella today?&rdquo;</strong></p>
+        <p>You might look at:</p>
+        <ul>
+          <li>Is it cloudy?</li>
+          <li>Is the weather forecast rainy?</li>
+          <li>Is the humidity high?</li>
+        </ul>
+        <p>Your brain combines all these clues and makes a decision. A neural network does exactly the same thing. It:</p>
+        <ul>
+          <li>Receives information (<strong>inputs</strong>)</li>
+          <li>Combines them</li>
+          <li>Makes a decision (<strong>output</strong>)</li>
+        </ul>
+      </div>
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <p>A <strong>Neural Network (NN)</strong> is a machine learning model inspired by biological neurons. Its purpose is to learn a mapping:</p>
+        <div class="formula">X &rarr; Y</div>
+        <p>where <strong>X</strong> = input features and <strong>Y</strong> = target output.</p>
+        <table>
+          <tr><th>Input</th><th>Output</th></tr>
+          <tr><td>Customer data</td><td>Loan approval</td></tr>
+          <tr><td>Email features</td><td>Spam / Not spam</td></tr>
+          <tr><td>Image pixels</td><td>Cat / Dog</td></tr>
+        </table>
+        <p>Unlike traditional algorithms, neural networks automatically learn complex feature relationships from data.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Artificial Neuron, Weights & Bias -->
+  <section class="topic" id="t2">
+    <div class="topic-header">
+      <div class="topic-num">2</div>
+      <h2>The Artificial Neuron, Weights &amp; Bias</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">The Artificial Neuron</div>
+        <p>The basic building block of a neural network is called a <strong>neuron</strong>. Think of a neuron like a student deciding whether to attend class. The student considers:</p>
+        <table>
+          <tr><th>Factor</th><th>Importance</th></tr>
+          <tr><td>Quiz today?</td><td>Very important</td></tr>
+          <tr><td>Feeling tired?</td><td>Moderately important</td></tr>
+          <tr><td>Rain outside?</td><td>Slightly important</td></tr>
+        </table>
+        <p>The &ldquo;importance&rdquo; is called a <strong>weight</strong>. A neuron takes inputs, multiplies by weights, adds everything together, and makes a decision:</p>
+        <div class="formula">Input + Importance (Weight) &rarr; Decision</div>
+
+        <div class="subhead">What are Weights?</div>
+        <p>Weights tell the network: <em>&ldquo;How important is this information?&rdquo;</em> Example: predicting exam performance:</p>
+        <table>
+          <tr><th>Feature</th><th>Weight</th></tr>
+          <tr><td>Hours studied</td><td>High</td></tr>
+          <tr><td>Attendance</td><td>Medium</td></tr>
+          <tr><td>Shoe color</td><td>Very low</td></tr>
+        </table>
+        <p>The network learns which factors matter most.</p>
+
+        <div class="subhead">What is Bias?</div>
+        <p><strong>Bias</strong> is like a starting preference. Example: Imagine a teacher who is usually optimistic. Before seeing any assignment, they already expect students to do reasonably well. That built-in tendency is similar to bias.</p>
+        <div class="formula">Final Score = Inputs + Weights + Bias</div>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Artificial Neuron</div>
+        <p>It receives inputs <em>x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub>, &hellip;, x<sub>n</sub></em>, each with an associated weight <em>w<sub>1</sub>, w<sub>2</sub>, w<sub>3</sub>, &hellip;, w<sub>n</sub></em>. The neuron computes:</p>
+        <div class="formula">z = &Sigma;(w<sub>i</sub> x<sub>i</sub>) + b &nbsp;&nbsp;&rarr;&nbsp;&nbsp; a = f(z)</div>
+        <p>where <em>w<sub>i</sub></em> = weight, <em>x<sub>i</sub></em> = input, <em>b</em> = bias, <em>f</em> = activation function, <em>a</em> = neuron output.</p>
+
+        <div class="subhead">Weight</div>
+        <p>Weights represent the strength of an input&rsquo;s influence. Example: predicting house price: <code>HousePrice = f(Size, Bedrooms, Location)</code>.</p>
+        <table>
+          <tr><th>Feature</th><th>Weight</th></tr>
+          <tr><td>Size</td><td>0.8</td></tr>
+          <tr><td>Bedrooms</td><td>0.3</td></tr>
+          <tr><td>Location</td><td>1.2</td></tr>
+        </table>
+        <p>Higher weight means greater impact on prediction. During training, the network continuously updates weights using learning algorithms such as <strong>Gradient Descent</strong>.</p>
+
+        <div class="subhead">Bias</div>
+        <p>Bias is an additional trainable parameter. Without bias: <code>z = wx</code> (decision boundary must pass through the origin). With bias: <code>z = wx + b</code> (decision boundary can shift). Bias provides flexibility and improves model fitting &mdash; think of it as the y-intercept in a linear equation.</p>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 760 200" width="760" height="200" aria-label="Artificial Neuron Pipeline">
+        <circle cx="70" cy="45" r="22" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="70" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">x&#8321;</text>
+        <circle cx="70" cy="100" r="22" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="70" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">x&#8322;</text>
+        <circle cx="70" cy="155" r="22" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="70" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">x&#8323;</text>
+        <line x1="92" y1="45" x2="225" y2="90" stroke="#64748b" stroke-width="2"/>
+        <text x="155" y="55" font-size="13" font-weight="600" fill="#475569">w&#8321;</text>
+        <line x1="92" y1="100" x2="225" y2="100" stroke="#64748b" stroke-width="2"/>
+        <text x="155" y="94" font-size="13" font-weight="600" fill="#475569">w&#8322;</text>
+        <line x1="92" y1="155" x2="225" y2="110" stroke="#64748b" stroke-width="2"/>
+        <text x="155" y="148" font-size="13" font-weight="600" fill="#475569">w&#8323;</text>
+        <rect x="242" y="18" width="56" height="28" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+        <text x="270" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">+ b</text>
+        <line x1="270" y1="46" x2="270" y2="70" stroke="#d97706" stroke-width="2"/>
+        <rect x="225" y="70" width="90" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2.2"/>
+        <text x="270" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">&Sigma;(w&#7522;x&#7522;) + b</text>
+        <text x="270" y="116" text-anchor="middle" font-size="12" fill="#64748b">Weighted Sum (z)</text>
+        <line x1="315" y1="100" x2="395" y2="100" stroke="#2563eb" stroke-width="2.2"/>
+        <polygon points="395,95 405,100 395,105" fill="#2563eb"/>
+        <rect x="405" y="70" width="130" height="60" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.2"/>
+        <text x="470" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">f(z)</text>
+        <text x="470" y="116" text-anchor="middle" font-size="12" fill="#6d28d9">Activation Function</text>
+        <line x1="535" y1="100" x2="615" y2="100" stroke="#7c3aed" stroke-width="2.2"/>
+        <polygon points="615,95 625,100 615,105" fill="#7c3aed"/>
+        <circle cx="660" cy="100" r="30" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+        <text x="660" y="97" text-anchor="middle" font-size="15" font-weight="800" fill="#065f46">a</text>
+        <text x="660" y="114" text-anchor="middle" font-size="11" fill="#047857">Output</text>
+      </svg>
+      <div class="caption">Figure 1: Artificial Neuron Pipeline &mdash; Inputs &rarr; Weighted Sum + Bias &rarr; Activation Function &rarr; Output.</div>
+    </div>
+  </section>
+
+  <!-- 3. Linear vs Nonlinear -->
+  <section class="topic" id="t3">
+    <div class="topic-header">
+      <div class="topic-num">3</div>
+      <h2>Linear vs. Nonlinear Problems</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">Linear Problem</div>
+        <p>Suppose: the more you study, the higher your marks. This relationship is straightforward &mdash; a straight line can describe it. Simple.</p>
+        <table>
+          <tr><th>Study Hours</th><th>Marks</th></tr>
+          <tr><td>1</td><td>50</td></tr>
+          <tr><td>2</td><td>60</td></tr>
+          <tr><td>3</td><td>70</td></tr>
+        </table>
+        <div class="subhead">Nonlinear Problem</div>
+        <p>Real life isn&rsquo;t always that simple. Example:</p>
+        <table>
+          <tr><th>Sleep Hours</th><th>Performance</th></tr>
+          <tr><td>2</td><td>Poor</td></tr>
+          <tr><td>6</td><td>Excellent</td></tr>
+          <tr><td>14</td><td>Poor</td></tr>
+        </table>
+        <p>Too little sleep is bad. Too much sleep is also bad. The relationship becomes <strong>curved</strong> instead of straight. This is called a <strong>nonlinear problem</strong>. Neural networks are powerful because they can learn these complex relationships.</p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Linear Models</div>
+        <p>A linear model assumes <code>y = wx + b</code>. Decision boundaries are straight lines (or hyperplanes). Examples: Linear Regression, Logistic Regression.</p>
+        <ul>
+          <li><strong>Advantage:</strong> Simple, Fast.</li>
+          <li><strong>Limitation:</strong> Cannot model complex nonlinear relationships.</li>
+        </ul>
+        <div class="subhead">Nonlinear Problems</div>
+        <p>Most real-world datasets are nonlinear (Face recognition, Speech recognition, Medical diagnosis, Financial forecasting). Relationships between variables are often highly complex, so linear models struggle because one straight line cannot separate classes effectively. Neural networks solve this by introducing <strong>activation functions</strong>.</p>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 700 210" width="700" height="210" aria-label="Linear vs Nonlinear Graphs">
+        <rect x="20" y="15" width="300" height="175" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="170" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Linear (Study Hours vs. Marks)</text>
+        <line x1="60" y1="160" x2="290" y2="160" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="60" y1="160" x2="60" y2="55" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="75" y1="145" x2="270" y2="68" stroke="#2563eb" stroke-width="3"/>
+        <circle cx="105" cy="133" r="4.5" fill="#1e40af"/>
+        <circle cx="170" cy="107" r="4.5" fill="#1e40af"/>
+        <circle cx="235" cy="81" r="4.5" fill="#1e40af"/>
+        <text x="175" y="178" text-anchor="middle" font-size="11" fill="#64748b">Study Hours (Straight Line)</text>
+
+        <rect x="380" y="15" width="300" height="175" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="530" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Nonlinear (Sleep vs. Performance)</text>
+        <line x1="420" y1="160" x2="650" y2="160" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="420" y1="160" x2="420" y2="55" stroke="#94a3b8" stroke-width="1.5"/>
+        <path d="M 440 148 Q 535 42 630 148" fill="none" stroke="#7c3aed" stroke-width="3"/>
+        <circle cx="445" cy="143" r="4.5" fill="#5b21b6"/>
+        <circle cx="535" cy="95" r="4.5" fill="#059669"/>
+        <circle cx="625" cy="143" r="4.5" fill="#5b21b6"/>
+        <text x="535" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">Optimal (6h)</text>
+        <text x="535" y="178" text-anchor="middle" font-size="11" fill="#64748b">Sleep Hours (Curved Relationship)</text>
+      </svg>
+      <div class="caption">Figure 2: Straight-line linear relationships vs. curved nonlinear real-world patterns.</div>
+    </div>
+  </section>
+
+  <!-- 4. Feature Cross vs Why NNs are Better -->
+  <section class="topic" id="t4">
+    <div class="topic-header">
+      <div class="topic-num">4</div>
+      <h2>Feature Cross vs. Automatic Feature Learning</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">Feature Cross</div>
+        <p>Before neural networks became popular, people manually created combinations of features. This is called a <strong>feature cross</strong>. For example, you have <em>Age</em> and <em>Income</em>. Instead of using them separately (<code>Young</code>, <code>High</code>), create <strong>Young + High Income</strong> as a new feature. Why? Because some patterns only appear when factors are combined.</p>
+        <p><strong>Real-Life Example:</strong> Imagine a bank deciding who gets a loan. Looking only at age isn&rsquo;t enough. Looking only at income isn&rsquo;t enough. But <strong>Young + High Income</strong> or <strong>Old + Low Income</strong> may reveal stronger patterns.</p>
+
+        <div class="subhead">Why Neural Networks are Better</div>
+        <p>Feature crossing can become complicated. If you have 10 features, 20 features, or 100 features, the combinations become enormous. Neural networks solve this problem: instead of humans creating combinations, <strong>the neural network learns useful combinations automatically</strong>. That&rsquo;s one of its biggest advantages.</p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Feature Crossing</div>
+        <p>Feature crossing combines multiple features into a new feature (e.g., <code>Age = Young</code>, <code>Income = High</code> &rarr; Cross Feature: <code>Young &times; HighIncome</code>). Traditional machine learning often relies on manually engineering such interactions (<code>Feature A &times; B</code>, <code>A &times; C</code>, <code>B &times; C</code>). As dimensionality increases, feature engineering becomes difficult.</p>
+
+        <div class="subhead">Neural Networks as Automatic Feature Extractors</div>
+        <p>One major advantage of neural networks: they automatically learn useful feature combinations. Instead of manually creating <code>Age &times; Income</code>, <code>Age &times; Gender</code>, <code>Income &times; Location</code>, the hidden layers learn these interactions automatically through weight adjustments. This significantly reduces manual feature engineering effort.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Activation Functions -->
+  <section class="topic" id="t5">
+    <div class="topic-header">
+      <div class="topic-num">5</div>
+      <h2>Activation Functions: Sigmoid &amp; ReLU</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">Activation Function (One of the MOST IMPORTANT ideas)</div>
+        <p>After a neuron calculates a score: <em>Should it react?</em> The activation function decides. Think of it like a <strong>light switch</strong>: Input arrives &rarr; activation function decides whether to respond.</p>
+
+        <div class="subhead">Sigmoid Activation Function</div>
+        <p>Produces values between <strong>0 and 1</strong>, like probability (<code>0.1 = 10%</code>, <code>0.5 = 50%</code>, <code>0.9 = 90%</code>). Example: Spam email detection output = <code>0.95</code> means 95% chance this email is spam. Its shape looks like a smooth S-curve: small inputs &rarr; close to 0; large inputs &rarr; close to 1.</p>
+
+        <div class="subhead">ReLU Activation Function</div>
+        <p><strong>Rule:</strong> If value is negative &rarr; output <code>0</code>. If value is positive &rarr; keep the value.</p>
+        <table>
+          <tr><th>Input</th><th>Output</th></tr>
+          <tr><td>-5</td><td>0</td></tr>
+          <tr><td>-1</td><td>0</td></tr>
+          <tr><td>3</td><td>3</td></tr>
+          <tr><td>7</td><td>7</td></tr>
+        </table>
+        <p><strong>Why use ReLU?</strong> Faster computation, works very well in practice, commonly used in modern neural networks &mdash; often the default choice.</p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Why Activation Functions Are Needed</div>
+        <p>Without activation functions, multiple layers collapse into one linear transformation: <code>y = W<sub>2</sub>(W<sub>1</sub>x + b<sub>1</sub>) + b<sub>2</sub></code> is still linear. Adding activation functions introduces nonlinearity: <code>a = f(Wx + b)</code>, enabling neural networks to learn complex patterns.</p>
+
+        <div class="subhead">Sigmoid Function</div>
+        <div class="formula">&sigma;(x) = 1 / (1 + e<sup>&minus;x</sup>) &nbsp;&nbsp;Range: (0, 1)</div>
+        <p>Properties: Output interpretable as probability; smooth and differentiable; commonly used in binary classification output layers (e.g. <code>0.92</code> = 92% confidence in the positive class).</p>
+
+        <div class="subhead">ReLU Function (Rectified Linear Unit)</div>
+        <div class="formula">ReLU(x) = max(0, x)</div>
+        <table>
+          <tr><th>x</th><th>ReLU(x)</th></tr>
+          <tr><td>-4</td><td>0</td></tr>
+          <tr><td>-1</td><td>0</td></tr>
+          <tr><td>3</td><td>3</td></tr>
+          <tr><td>10</td><td>10</td></tr>
+        </table>
+        <p>Advantages: Computationally efficient, reduces vanishing gradient problems, faster convergence &rarr; most widely used hidden-layer activation function in modern deep learning.</p>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 700 215" width="700" height="215" aria-label="Sigmoid and ReLU Curves">
+        <rect x="20" y="15" width="300" height="185" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="170" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Sigmoid: &sigma;(x) &isin; (0, 1)</text>
+        <line x1="50" y1="165" x2="290" y2="165" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="170" y1="175" x2="170" y2="55" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>
+        <text x="42" y="168" font-size="11" fill="#64748b">0</text>
+        <text x="175" y="118" font-size="11" fill="#64748b">0.5</text>
+        <text x="42" y="68" font-size="11" fill="#64748b">1</text>
+        <line x1="50" y1="64" x2="290" y2="64" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+        <path d="M 55 162 C 120 162, 145 135, 170 113 C 195 91, 220 66, 285 66" fill="none" stroke="#2563eb" stroke-width="3"/>
+        <circle cx="170" cy="113" r="4" fill="#1e40af"/>
+        <text x="170" y="190" text-anchor="middle" font-size="11" fill="#64748b">Smooth S-curve (Binary Output)</text>
+
+        <rect x="380" y="15" width="300" height="185" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="530" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">ReLU: max(0, x)</text>
+        <line x1="410" y1="155" x2="650" y2="155" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="530" y1="170" x2="530" y2="55" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>
+        <polyline points="420,155 530,155 635,62" fill="none" stroke="#059669" stroke-width="3"/>
+        <circle cx="530" cy="155" r="4" fill="#065f46"/>
+        <text x="470" y="143" font-size="11" fill="#065f46">0 if x &lt; 0</text>
+        <text x="595" y="115" font-size="11" fill="#065f46">x if x &ge; 0</text>
+        <text x="530" y="190" text-anchor="middle" font-size="11" fill="#64748b">Fast &amp; Default (Hidden Layers)</text>
+      </svg>
+      <div class="caption">Figure 3: Sigmoid squashes outputs to probabilities (0, 1); ReLU zeroes negatives and keeps positives linearly.</div>
+    </div>
+  </section>
+
+  <!-- 6. Neural Network Structure & Why Powerful -->
+  <section class="topic" id="t6">
+    <div class="topic-header">
+      <div class="topic-num">6</div>
+      <h2>Neural Network Structure &amp; Why They Are Powerful</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <p>A neural network contains:</p>
+        <ul>
+          <li><strong>Input Layer:</strong> Information enters (e.g., Age, Income, Education).</li>
+          <li><strong>Hidden Layer(s):</strong> Where learning happens. The network discovers patterns (e.g. it may learn <code>Young + High Income = likely customer</code> without anyone explicitly telling it).</li>
+          <li><strong>Output Layer:</strong> Final decision (e.g., Approved Loan / Rejected Loan).</li>
+        </ul>
+        <div class="subhead">Why Are Neural Networks Powerful?</div>
+        <p>They can learn complicated patterns, hidden relationships, and nonlinear problems. Examples: Face recognition, Fraud detection, Medical diagnosis, Speech recognition, Recommendation systems.</p>
+      </div>
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <p>A typical feedforward neural network consists of:</p>
+        <ul>
+          <li><strong>Input Layer:</strong> Receives features (e.g., Age, Income, Education).</li>
+          <li><strong>Hidden Layers:</strong> Perform feature extraction and pattern learning (<code>Input &rarr; Hidden Layer 1 &rarr; Hidden Layer 2 &rarr; Output</code>). Each hidden layer learns increasingly abstract representations.</li>
+          <li><strong>Output Layer:</strong> Produces final prediction &mdash; Binary Classification (Spam or Not Spam), Multi-Class Classification (Dog, Cat, Horse, Rabbit), or Regression (Predicted House Price).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 700 220" width="700" height="220" aria-label="Neural Network 3-Layer Architecture">
+        <g stroke="#cbd5e1" stroke-width="1.4">
+          <line x1="120" y1="60" x2="290" y2="45"/><line x1="120" y1="60" x2="290" y2="95"/><line x1="120" y1="60" x2="290" y2="145"/><line x1="120" y1="60" x2="290" y2="185"/>
+          <line x1="120" y1="115" x2="290" y2="45"/><line x1="120" y1="115" x2="290" y2="95"/><line x1="120" y1="115" x2="290" y2="145"/><line x1="120" y1="115" x2="290" y2="185"/>
+          <line x1="120" y1="170" x2="290" y2="45"/><line x1="120" y1="170" x2="290" y2="95"/><line x1="120" y1="170" x2="290" y2="145"/><line x1="120" y1="170" x2="290" y2="185"/>
+          <line x1="310" y1="45" x2="430" y2="70"/><line x1="310" y1="45" x2="430" y2="120"/><line x1="310" y1="45" x2="430" y2="170"/>
+          <line x1="310" y1="95" x2="430" y2="70"/><line x1="310" y1="95" x2="430" y2="120"/><line x1="310" y1="95" x2="430" y2="170"/>
+          <line x1="310" y1="145" x2="430" y2="70"/><line x1="310" y1="145" x2="430" y2="120"/><line x1="310" y1="145" x2="430" y2="170"/>
+          <line x1="310" y1="185" x2="430" y2="70"/><line x1="310" y1="185" x2="430" y2="120"/><line x1="310" y1="185" x2="430" y2="170"/>
+          <line x1="450" y1="70" x2="580" y2="85"/><line x1="450" y1="70" x2="580" y2="145"/>
+          <line x1="450" y1="120" x2="580" y2="85"/><line x1="450" y1="120" x2="580" y2="145"/>
+          <line x1="450" y1="170" x2="580" y2="85"/><line x1="450" y1="170" x2="580" y2="145"/>
+        </g>
+        <circle cx="110" cy="60" r="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <circle cx="110" cy="115" r="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <circle cx="110" cy="170" r="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="110" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">Input Layer</text>
+        <circle cx="300" cy="45" r="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <circle cx="300" cy="95" r="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <circle cx="300" cy="145" r="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <circle cx="300" cy="185" r="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <circle cx="440" cy="70" r="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <circle cx="440" cy="120" r="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <circle cx="440" cy="170" r="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="370" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">Hidden Layers (ReLU)</text>
+        <circle cx="590" cy="85" r="16" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <circle cx="590" cy="145" r="16" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="590" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Output Layer</text>
+      </svg>
+      <div class="caption">Figure 4: Feedforward Neural Network Architecture &mdash; Input Layer &rarr; Hidden Layers &rarr; Output Layer.</div>
+    </div>
+  </section>
+
+  <!-- 7. Binary, Multi-Class & Softmax -->
+  <section class="topic" id="t7">
+    <div class="topic-header">
+      <div class="topic-num">7</div>
+      <h2>Binary Classification, Multi-Class &amp; Softmax</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">Binary Classification</div>
+        <p>Binary means only 2 choices (only one answer can be correct):</p>
+        <table>
+          <tr><th>Problem</th><th>Choices</th></tr>
+          <tr><td>Spam detection</td><td>Spam / Not Spam</td></tr>
+          <tr><td>Medical diagnosis</td><td>Healthy / Sick</td></tr>
+          <tr><td>Loan approval</td><td>Yes / No</td></tr>
+        </table>
+
+        <div class="subhead">Multi-Class Classification &amp; Softmax</div>
+        <p>When there are more than 2 choices (e.g., Dog, Cat, Rabbit, Horse), the model must choose one from many classes. <strong>Softmax</strong> is a <strong>probability distributor</strong>:</p>
+        <table>
+          <tr><th>Class</th><th>Probability</th></tr>
+          <tr><td><strong>Dog</strong></td><td><strong>0.70 (Winner)</strong></td></tr>
+          <tr><td>Cat</td><td>0.20</td></tr>
+          <tr><td>Rabbit</td><td>0.08</td></tr>
+          <tr><td>Horse</td><td>0.02</td></tr>
+        </table>
+        <p>Total: <code>0.70 + 0.20 + 0.08 + 0.02 = 1.00</code>. The network predicts <strong>Dog</strong> because it has the highest probability.</p>
+
+        <div class="subhead">How Softmax Works</div>
+        <ol>
+          <li><strong>Step 1: Receive scores</strong> (e.g., Dog = 5, Cat = 2, Rabbit = 1).</li>
+          <li><strong>Step 2: Convert scores</strong> &mdash; transform them into positive values.</li>
+          <li><strong>Step 3: Normalize</strong> &mdash; make all probabilities add up to 1 (Dog = 70%, Cat = 20%, Rabbit = 10% &rarr; <em>&ldquo;I am 70% confident this is a dog.&rdquo;</em>).</li>
+        </ol>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Binary Classification</div>
+        <p>Predicts one of two classes. Typical output layer: <strong>1 neuron + Sigmoid activation</strong> &rarr; <code>P(class = 1)</code>.</p>
+        <table>
+          <tr><th>Problem</th><th>Classes</th></tr>
+          <tr><td>Spam Detection</td><td>Spam / Not Spam</td></tr>
+          <tr><td>Fraud Detection</td><td>Fraud / Genuine</td></tr>
+          <tr><td>Disease Prediction</td><td>Positive / Negative</td></tr>
+        </table>
+
+        <div class="subhead">Multi-Class Classification &amp; Softmax</div>
+        <p>Predicts one class among multiple classes (e.g., Cat, Dog, Bird, Horse &rarr; 4 output neurons, one per class). <strong>Softmax</strong> converts raw output scores (logits) into probabilities that sum to 1 (<code>&Sigma; P<sub>i</sub> = 1</code>):</p>
+        <div class="formula">P<sub>i</sub> = e<sup>z<sub>i</sub></sup> / &Sigma;<sub>j</sub> e<sup>z<sub>j</sub></sup></div>
+        <table>
+          <tr><th>Class</th><th>Raw Score</th><th>After Softmax</th></tr>
+          <tr><td><strong>Dog</strong></td><td>7</td><td><strong>0.91</strong></td></tr>
+          <tr><td>Cat</td><td>4</td><td>0.07</td></tr>
+          <tr><td>Bird</td><td>2</td><td>0.02</td></tr>
+        </table>
+        <div class="subhead">Why Softmax Works Well &amp; Limitation</div>
+        <p><strong>Why Softmax Works Well:</strong> Creates a probability distribution (<code>&Sigma; P<sub>i</sub> = 1</code>) &mdash; useful for Image Classification, Handwritten Digit Recognition, and Object Recognition because the model must select exactly one class.</p>
+        <p><strong>Limitation of Softmax:</strong> Assumes only one class is correct (e.g., Dog, Cat, Rabbit &mdash; image contains only one object &rarr; Softmax). If multiple labels can be true simultaneously (e.g., <strong>Beach, Sun, People, Water</strong> all in one image), this is a <strong>multi-label classification</strong> problem. Softmax is not suitable because increasing one probability decreases others &mdash; instead, use <strong>independent Sigmoid outputs</strong>.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-red">
+      <strong>When NOT to Use Softmax (Multi-Label Problems):</strong> Softmax assumes <em>only one answer/class is correct</em> (e.g. photo contains only one animal &rarr; use Softmax). If a photo contains <strong>Apple, Orange, and Banana</strong> (or <strong>Beach, Sun, People, Water</strong>) all at the same time, multiple labels are true simultaneously. Softmax is not suitable because increasing one probability decreases others &mdash; instead, treat each item separately using <strong>independent Sigmoid outputs</strong>.
+    </div>
+  </section>
+
+  <!-- 8. Exam-Friendly Summary & Big Picture -->
+  <section class="topic" id="t8">
+    <div class="topic-header">
+      <div class="topic-num">8</div>
+      <h2>The Big Picture &amp; Exam Summary</h2>
+    </div>
+
+    <div class="visual-box" style="margin-top:0;margin-bottom:18px;">
+      <svg viewBox="0 0 760 115" width="760" height="115" aria-label="Concept Flow">
+        <rect x="10" y="25" width="125" height="60" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="72" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Feature Cross</text>
+        <text x="72" y="68" text-anchor="middle" font-size="11" fill="#64748b">Too manual</text>
+        <line x1="135" y1="55" x2="165" y2="55" stroke="#2563eb" stroke-width="2.2"/>
+        <polygon points="165,50 175,55 165,60" fill="#2563eb"/>
+        <rect x="175" y="25" width="145" height="60" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+        <text x="247" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">Neural Networks</text>
+        <text x="247" y="68" text-anchor="middle" font-size="11" fill="#1d4ed8">Auto feature learning</text>
+        <line x1="320" y1="55" x2="350" y2="55" stroke="#7c3aed" stroke-width="2.2"/>
+        <polygon points="350,50 360,55 350,60" fill="#7c3aed"/>
+        <rect x="360" y="25" width="160" height="60" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+        <text x="440" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">Activation Functions</text>
+        <text x="440" y="68" text-anchor="middle" font-size="11" fill="#6d28d9">Non-linearity (ReLU/Sigmoid)</text>
+        <line x1="520" y1="55" x2="550" y2="55" stroke="#059669" stroke-width="2.2"/>
+        <polygon points="550,50 560,55 550,60" fill="#059669"/>
+        <rect x="560" y="25" width="185" height="60" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+        <text x="652" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Classification Output</text>
+        <text x="652" y="68" text-anchor="middle" font-size="11" fill="#047857">Binary: Sigmoid | Multi: Softmax</text>
+      </svg>
+      <div class="caption">Figure 5: Complete Concept Flow of Lecture 2.</div>
+    </div>
+
+    <div class="callout callout-green">
+      <strong>Main Idea of the Lecture (Memory Chain):</strong><br/>
+      Feature Cross &rarr; Too much manual work &rarr; Neural Networks learn combinations automatically &rarr; Activation Functions make learning nonlinear &rarr; Softmax handles multiple classes.
+    </div>
+
+    <div class="callout callout-purple">
+      <strong>The Big Picture (What Your Lecturer Wants You to Understand):</strong><br/>
+      Traditional ML &rarr; Manual Feature Engineering &rarr; Feature Crossing &rarr; Complex Data Becomes Hard &rarr; Neural Networks &rarr; Automatic Feature Learning &rarr; Need Non-Linearity &rarr; Activation Functions &rarr; Sigmoid / ReLU &rarr; Classification Tasks &rarr; Binary (&rarr; Sigmoid) / Multi-Class (&rarr; Softmax).
+    </div>
+
+    <div class="callout callout-purple">
+      <strong>Exam Answer in One Paragraph:</strong><br/>
+      A neural network is a machine learning model composed of interconnected neurons that compute a weighted sum of inputs plus a bias and pass the result through an activation function. Hidden layers automatically learn complex feature interactions that would otherwise require manual feature engineering. Activation functions such as Sigmoid and ReLU introduce non-linearity, enabling the network to model complex patterns. For classification tasks, Sigmoid is commonly used for binary classification, while Softmax converts output logits into a probability distribution for multi-class classification. This ability to automatically learn nonlinear relationships makes neural networks highly effective for real-world machine learning problems.
+    </div>
+
+    <h3 style="margin-top:20px;margin-bottom:6px;">Exam-Friendly Summary (Glossary)</h3>
+    <div class="glossary-grid">
+      <div class="glossary-item"><strong>Neural Network</strong>A model inspired by the human brain that learns patterns from data.</div>
+      <div class="glossary-item"><strong>Neuron</strong>A small computing unit that receives inputs and produces an output.</div>
+      <div class="glossary-item"><strong>Weight</strong>Importance assigned to an input.</div>
+      <div class="glossary-item"><strong>Bias</strong>Extra value that shifts the neuron&rsquo;s decision.</div>
+      <div class="glossary-item"><strong>Feature Cross</strong>Combining features to create more useful information.</div>
+      <div class="glossary-item"><strong>Activation Function</strong>Function that determines a neuron&rsquo;s output.</div>
+      <div class="glossary-item"><strong>Sigmoid</strong>Produces values between 0 and 1, often used as probability.</div>
+      <div class="glossary-item"><strong>ReLU</strong>Outputs 0 for negative values and keeps positive values unchanged.</div>
+      <div class="glossary-item"><strong>Binary Classification</strong>Choosing between two classes.</div>
+      <div class="glossary-item"><strong>Multi-Class Classification</strong>Choosing one class from many classes.</div>
+      <div class="glossary-item"><strong>Softmax</strong>Converts outputs into probabilities that add up to 1.</div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function setMode(mode, btn) {
+    document.body.classList.remove('mode-simple', 'mode-tech');
+    if (mode === 'simple') document.body.classList.add('mode-simple');
+    if (mode === 'tech') document.body.classList.add('mode-tech');
+    document.querySelectorAll('.toolbar .btn').forEach(b => {
+      if (!b.classList.contains('btn-print')) b.classList.remove('active');
+    });
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computational Intelligence — Visual Study Notes</title>
+  <style>
+    :root {
+      --sidebar-bg: #0f172a;
+      --sidebar-hover: #1e293b;
+      --sidebar-active: #2563eb;
+      --sidebar-text: #e2e8f0;
+      --sidebar-muted: #94a3b8;
+      --border: #e2e8f0;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 290px;
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #1e293b;
+      transition: width 0.2s ease, transform 0.2s ease;
+      overflow: hidden;
+      z-index: 40;
+    }
+    .app.sidebar-hidden .sidebar {
+      width: 0;
+      border-right: none;
+    }
+
+    .sidebar-header {
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid #1e293b;
+      background: linear-gradient(135deg, #1e3a8a 0%, #312e81 100%);
+    }
+    .sidebar-header .course-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .sidebar-header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .sidebar-header p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .nav-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--sidebar-muted);
+      padding: 6px 10px 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--sidebar-text);
+      padding: 11px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .nav-item:hover {
+      background: var(--sidebar-hover);
+    }
+    .nav-item.active {
+      background: var(--sidebar-active);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .nav-badge {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+    .nav-item.active .nav-badge {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .nav-text strong {
+      display: block;
+      font-size: 0.92rem;
+      line-height: 1.3;
+    }
+    .nav-text span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--sidebar-muted);
+      margin-top: 2px;
+    }
+    .nav-item.active .nav-text span {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid #1e293b;
+      font-size: 0.78rem;
+      color: var(--sidebar-muted);
+      text-align: center;
+    }
+
+    /* Main Content Area */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+    }
+
+    .topbar {
+      height: 50px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .menu-toggle:hover { background: #f1f5f9; }
+    .current-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .action-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+    .action-btn:hover { background: #f1f5f9; }
+    .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: var(--bg);
+    }
+
+    /* Mobile Responsive */
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 30;
+    }
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .backdrop.open { display: block; }
+      .app.sidebar-hidden .sidebar { width: 290px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <div class="backdrop" id="backdrop" onclick="toggleSidebar(false)"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="course-tag">Study Hub</div>
+      <h1>Computational Intelligence</h1>
+      <p>5 Visual Lecture Notes</p>
+    </div>
+
+    <nav class="nav-list" id="navList">
+      <div class="nav-section-label">Lectures</div>
+
+      <button class="nav-item active" data-id="lecture-2" data-file="lecture-2-neural-networks.html" data-title="Lecture 2: Neural Networks" onclick="selectLecture(this)">
+        <div class="nav-badge">L2</div>
+        <div class="nav-text">
+          <strong>Neural Networks</strong>
+          <span>Neurons, Weights, Bias, Sigmoid, ReLU, Softmax</span>
+        </div>
+      </button>
+
+      <button class="nav-item" data-id="lecture-3" data-file="lecture-3-multilayer-perceptron.html" data-title="Lecture 3: Multilayer Perceptron (MLP)" onclick="selectLecture(this)">
+        <div class="nav-badge">L3</div>
+        <div class="nav-text">
+          <strong>Multilayer Perceptron (MLP)</strong>
+          <span>Backprop, Gradient Descent, SGD, Overfitting</span>
+        </div>
+      </button>
+
+      <button class="nav-item" data-id="lecture-4" data-file="lecture-4-improving-neural-networks.html" data-title="Lecture 4: Improving NN Performance" onclick="selectLecture(this)">
+        <div class="nav-badge">L4</div>
+        <div class="nav-text">
+          <strong>Improving NN Performance</strong>
+          <span>Bias/Variance, L1/L2, Dropout, Adam, Grid Search</span>
+        </div>
+      </button>
+
+      <button class="nav-item" data-id="lecture-5" data-file="lecture-5-deep-learning-cnn-rnn-lstm.html" data-title="Lecture 5: Deep Learning (CNN, RNN & LSTM)" onclick="selectLecture(this)">
+        <div class="nav-badge">L6</div>
+        <div class="nav-text">
+          <strong>Deep Learning: CNN, RNN &amp; LSTM</strong>
+          <span>Convolution, Pooling, BPTT, Gates</span>
+        </div>
+      </button>
+
+      <button class="nav-item" data-id="lecture-6" data-file="lecture-6-gans.html" data-title="Lecture 6: GANs (Generative Adversarial Networks)" onclick="selectLecture(this)">
+        <div class="nav-badge">L7</div>
+        <div class="nav-text">
+          <strong>GANs</strong>
+          <span>Generator, Discriminator, Minimax, Nash Equilibrium</span>
+        </div>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      Offline-ready &bull; Select a lecture to view
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggleBtn" onclick="toggleSidebar()">&#9776; Hide Menu</button>
+        <div class="current-title" id="currentTitle">Lecture 2: Neural Networks</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="action-btn" id="prevBtn" onclick="stepLecture(-1)">&larr; Prev</button>
+        <button class="action-btn" id="nextBtn" onclick="stepLecture(1)">Next &rarr;</button>
+        <a class="action-btn" id="openTabLink" href="lecture-2-neural-networks.html" target="_blank">Open in Tab &#8599;</a>
+      </div>
+    </div>
+
+    <iframe id="noteFrame" src="lecture-2-neural-networks.html" title="Visual Study Note"></iframe>
+  </main>
+</div>
+
+<script>
+  const items = Array.from(document.querySelectorAll('.nav-item'));
+  const frame = document.getElementById('noteFrame');
+  const titleEl = document.getElementById('currentTitle');
+  const openTabLink = document.getElementById('openTabLink');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  let currentIndex = 0;
+
+  function selectLecture(btn, updateHash = true) {
+    items.forEach(i => i.classList.remove('active'));
+    btn.classList.add('active');
+    currentIndex = items.indexOf(btn);
+
+    const file = btn.dataset.file;
+    const title = btn.dataset.title;
+    frame.src = file;
+    titleEl.textContent = title;
+    openTabLink.href = file;
+    document.title = title + ' — Study Hub';
+
+    prevBtn.disabled = currentIndex === 0;
+    nextBtn.disabled = currentIndex === items.length - 1;
+
+    if (updateHash) {
+      history.replaceState(null, '', '#' + btn.dataset.id);
+    }
+    if (window.innerWidth <= 860) toggleSidebar(false);
+  }
+
+  function stepLecture(delta) {
+    const nextIdx = currentIndex + delta;
+    if (nextIdx >= 0 && nextIdx < items.length) {
+      selectLecture(items[nextIdx]);
+    }
+  }
+
+  function toggleSidebar(forceOpen) {
+    const app = document.querySelector('.app');
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('backdrop');
+    const toggleBtn = document.getElementById('menuToggleBtn');
+    const isMobile = window.innerWidth <= 860;
+
+    if (isMobile) {
+      const open = typeof forceOpen === 'boolean' ? forceOpen : !sidebar.classList.contains('open');
+      sidebar.classList.toggle('open', open);
+      backdrop.classList.toggle('open', open);
+      toggleBtn.innerHTML = open ? '&#9776; Hide Menu' : '&#9776; Menu';
+    } else {
+      if (typeof forceOpen === 'boolean') {
+        app.classList.toggle('sidebar-hidden', !forceOpen);
+      } else {
+        app.classList.toggle('sidebar-hidden');
+      }
+      const hidden = app.classList.contains('sidebar-hidden');
+      toggleBtn.innerHTML = hidden ? '&#9776; Show Menu' : '&#9776; Hide Menu';
+    }
+  }
+
+  // Restore lecture from URL hash on load
+  const hashId = window.location.hash.replace('#', '');
+  const matched = items.find(i => i.dataset.id === hashId);
+  selectLecture(matched || items[0], false);
+</script>
+</body>
+</html>

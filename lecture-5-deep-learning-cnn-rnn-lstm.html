@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deep Learning: CNN, RNN &amp; LSTM — Complete Visual Study Notes</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #7c3aed;
+      --accent-soft: #f5f3ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 55%, #6d28d9 100%);
+      color: #fff;
+      padding: 40px 24px 32px;
+      text-align: center;
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 12px; border-radius: 999px; font-size: 0.8rem;
+      letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 10px;
+    }
+    header h1 { margin: 0 0 8px; font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; }
+    header p { margin: 0 auto; max-width: 720px; color: rgba(255, 255, 255, 0.88); font-size: 1.02rem; }
+    .toolbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 10px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 6px 13px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-print { background: var(--surface-alt); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .toc {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 22px; margin-bottom: 28px; box-shadow: var(--shadow);
+    }
+    .toc h2 { margin: 0 0 12px; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .toc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 8px 16px; }
+    .toc a { color: var(--primary); text-decoration: none; font-size: 0.92rem; font-weight: 500; }
+    .toc a:hover { text-decoration: underline; }
+    section.topic {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow);
+    }
+    .topic-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .topic-num {
+      background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 0.9rem;
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .topic-header h2 { margin: 0; font-size: 1.3rem; letter-spacing: -0.01em; }
+    .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .dual-grid { grid-template-columns: 1fr; } }
+    .track { border-radius: 12px; padding: 18px; border: 1px solid var(--border); }
+    .track-simple { background: #fffdf7; border-color: #fde68a; }
+    .track-tech { background: #f8faff; border-color: #bfdbfe; }
+    .track-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .track-simple .track-label { background: var(--warning-soft); color: #92400e; }
+    .track-tech .track-label { background: var(--primary-soft); color: #1e40af; }
+    body.mode-simple .track-tech { display: none; }
+    body.mode-simple .dual-grid { grid-template-columns: 1fr; }
+    body.mode-tech .track-simple { display: none; }
+    body.mode-tech .dual-grid { grid-template-columns: 1fr; }
+    .formula {
+      background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 8px; padding: 10px 14px; margin: 10px 0;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 1.06rem; text-align: center;
+    }
+    .formula sub, .formula sup { font-size: 0.72em; }
+    .matrix-box {
+      display: inline-block; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 14px; font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.92rem; line-height: 1.45; margin: 6px 0;
+    }
+    table {
+      width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.91rem;
+      background: var(--surface); border-radius: 8px; overflow: hidden; border: 1px solid var(--border);
+    }
+    th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); font-weight: 700; color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+    .visual-box {
+      margin-top: 18px; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; text-align: center;
+    }
+    .visual-box .caption { font-size: 0.84rem; color: var(--text-muted); margin-top: 8px; font-weight: 500; }
+    svg { max-width: 100%; height: auto; }
+    .callout { border-radius: 10px; padding: 14px 16px; margin-top: 14px; font-size: 0.95rem; }
+    .callout-green { background: var(--success-soft); border-left: 4px solid var(--success); }
+    .callout-red { background: var(--danger-soft); border-left: 4px solid var(--danger); }
+    .callout-purple { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+    ul, ol { margin: 8px 0; padding-left: 20px; }
+    li { margin: 4px 0; }
+    .subhead { font-weight: 700; color: var(--text); margin: 14px 0 6px; font-size: 1rem; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 14px; }
+    .glossary-item { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .glossary-item strong { display: block; color: var(--primary); margin-bottom: 4px; }
+    @media print {
+      .toolbar { display: none; }
+      body { background: #fff; }
+      section.topic, .toc { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Computational Intelligence &bull; Lecture 6 Deep Learning</div>
+  <h1>Deep Learning: CNN, RNN &amp; LSTM</h1>
+  <p>Full <strong>Simple Intuition</strong> (every analogy &amp; example preserved) side-by-side with <strong>IT &amp; Exam View</strong> (architectures, formulas, gates, and data flow).</p>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-group">
+    <span style="font-size:0.85rem;font-weight:700;color:var(--text-muted);">View Mode:</span>
+    <button class="btn active" onclick="setMode('both', this)">Both Tracks</button>
+    <button class="btn" onclick="setMode('simple', this)">Simple Intuition Only</button>
+    <button class="btn" onclick="setMode('tech', this)">IT / Exam Only</button>
+  </div>
+  <div class="toolbar-group">
+    <button class="btn btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <nav class="toc">
+    <h2>Quick Navigation</h2>
+    <div class="toc-grid">
+      <a href="#t1">1. What is Deep Learning &amp; Why &ldquo;Deep&rdquo;?</a>
+      <a href="#t2">2. CNN Overview, Convolution &amp; ReLU</a>
+      <a href="#t3">3. Pooling, Flatten, Fully Connected &amp; Softmax</a>
+      <a href="#t4">4. RNN: Memory, Hidden State &amp; Types</a>
+      <a href="#t5">5. BPTT, Vanishing &amp; Exploding Gradients</a>
+      <a href="#t6">6. LSTM &amp; The Three Gates</a>
+      <a href="#t7">7. Exam Memory Shortcut &amp; Summary</a>
+    </div>
+  </nav>
+
+  <!-- 1. What is Deep Learning & Why Deep -->
+  <section class="topic" id="t1">
+    <div class="topic-header">
+      <div class="topic-num">1</div>
+      <h2>What is Deep Learning, Why Powerful &amp; Why &ldquo;Deep&rdquo;?</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">1. What is Deep Learning? (Cat Recognition)</div>
+        <ul>
+          <li><strong>Traditional approach:</strong> You tell a child: cats have whiskers, pointy ears, tails (you manually define the features).</li>
+          <li><strong>Deep Learning approach:</strong> Show the child thousands of cat pictures; the child figures out by itself what ears, eyes, and a cat look like overall.</li>
+        </ul>
+        <p><strong>Simple definition:</strong> Deep learning is a type of machine learning that automatically learns patterns from data using many layers of artificial neurons.</p>
+
+        <div class="subhead">2. Why Is Deep Learning So Powerful?</div>
+        <ul>
+          <li><strong>A. Lots of Data:</strong> Photos, Videos, Text messages, Audio recordings.</li>
+          <li><strong>B. GPUs:</strong> Very powerful calculators &mdash; <code>CPU = office worker</code> vs. <code>GPU = factory with thousands of workers</code>.</li>
+          <li><strong>C. Better Software Libraries:</strong> Tools like <strong>TensorFlow</strong> and <strong>PyTorch</strong> make building AI easier.</li>
+        </ul>
+
+        <div class="subhead">3. What Does &ldquo;Deep&rdquo; Mean? (Dog Photo)</div>
+        <p>The AI learns in stages: <strong>Layer 1</strong> finds Lines, Edges, Corners &rarr; <strong>Layer 2</strong> combines them into Eyes, Ears, Legs &rarr; <strong>Layer 3</strong> combines those into Dog. Think of building a house: <code>Bricks &rarr; Walls &rarr; Rooms &rarr; House</code>.</p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Deep Learning</div>
+        <p>A subset of Machine Learning that uses Artificial Neural Networks (ANNs) with multiple hidden layers to automatically learn hierarchical feature representations from data.</p>
+        <ul>
+          <li><strong>Traditional ML:</strong> <code>Input Data &rarr; Feature Engineering (Human) &rarr; Classifier</code></li>
+          <li><strong>Deep Learning:</strong> <code>Input Data &rarr; Hidden Layers learn features automatically &rarr; Output</code></li>
+        </ul>
+        <p><strong>Key Advantage:</strong> Feature extraction is automated &mdash; instead of manually defining edges, corners, and textures, the network learns them through training.</p>
+
+        <div class="subhead">Why &ldquo;Deep&rdquo;? (Hierarchical Feature Learning)</div>
+        <p>Refers to many hidden layers (<code>Input &rarr; Hidden Layer 1 &rarr; Hidden Layer 2 &rarr; Hidden Layer 3 &rarr; Output</code>), where each layer learns increasingly abstract representations: Layer 1 (Edges, Lines, Corners) &rarr; Layer 2 (Eyes, Nose, Mouth) &rarr; Layer 3 (Face, Animal, Object).</p>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 740 125" width="740" height="125" aria-label="Hierarchical Feature Learning">
+        <rect x="15" y="25" width="145" height="65" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="87" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Layer 1 (Bricks)</text>
+        <text x="87" y="72" text-anchor="middle" font-size="11" fill="#3b82f6">Lines, Edges, Corners</text>
+        <line x1="160" y1="57" x2="195" y2="57" stroke="#64748b" stroke-width="2"/><polygon points="195,52 205,57 195,62" fill="#64748b"/>
+        <rect x="205" y="25" width="155" height="65" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="282" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">Layer 2 (Walls)</text>
+        <text x="282" y="72" text-anchor="middle" font-size="11" fill="#6d28d9">Eyes, Ears, Nose, Legs</text>
+        <line x1="360" y1="57" x2="395" y2="57" stroke="#64748b" stroke-width="2"/><polygon points="395,52 405,57 395,62" fill="#64748b"/>
+        <rect x="405" y="25" width="155" height="65" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="482" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Layer 3 (Rooms)</text>
+        <text x="482" y="72" text-anchor="middle" font-size="11" fill="#64748b">Face / Animal / Object</text>
+        <line x1="560" y1="57" x2="595" y2="57" stroke="#059669" stroke-width="2"/><polygon points="595,52 605,57 595,62" fill="#059669"/>
+        <rect x="605" y="25" width="120" height="65" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="665" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">Output (House)</text>
+        <text x="665" y="72" text-anchor="middle" font-size="11" fill="#047857">Dog / Cat</text>
+      </svg>
+      <div class="caption">Figure 1: Hierarchical Feature Learning &mdash; building complex concepts from simple edges, just like bricks &rarr; walls &rarr; rooms &rarr; house.</div>
+    </div>
+  </section>
+
+  <!-- 2. CNN Overview, Convolution & ReLU -->
+  <section class="topic" id="t2">
+    <div class="topic-header">
+      <div class="topic-num">2</div>
+      <h2>CNN: Convolution Layer &amp; ReLU Activation</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">CNN (Convolutional Neural Network)</div>
+        <p>Mainly used for Image recognition, Face detection, Medical image analysis, and Self-driving cars. Think of CNN as an AI that is very good at looking at pictures.</p>
+        <div class="subhead">Step 1: Convolution Layer</div>
+        <p>The CNN does not immediately say <em>&ldquo;That&rsquo;s a cat.&rdquo;</em> Instead it studies small pieces first. Imagine moving a <strong>small magnifying glass</strong> across the image. It scans edges, shapes, and textures (cat ear, cat eye, cat whisker). These scanning tools are called <strong>filters (kernels)</strong>.</p>
+        <div class="subhead">Step 2: Activation Layer (ReLU)</div>
+        <p>Decides: <em>Is this pattern important?</em> Common activation: <strong>ReLU</strong> (Negative &rarr; 0; Positive &rarr; keep it). Think of it like a <strong>security guard</strong>: useful information enters, useless information gets rejected.</p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Convolutional Neural Networks (CNN)</div>
+        <p>Specialized neural networks for grid-like data, especially images (e.g. <code>28 &times; 28</code> pixels or <code>224 &times; 224 &times; 3</code> RGB). Extracts spatial features while preserving neighboring pixel relationships.</p>
+        <p><strong>Architecture Pipeline:</strong> <code>Input Image &rarr; Convolution &rarr; ReLU &rarr; Pooling &rarr; Convolution &rarr; Pooling &rarr; Flatten &rarr; Fully Connected &rarr; Softmax</code>.</p>
+
+        <div class="subhead">Convolution Layer (Feature Extraction)</div>
+        <p>Uses a small matrix called a <strong>Kernel / Filter</strong> (e.g., 3&times;3 edge filter) that slides across the image:</p>
+        <div class="matrix-box">1 &nbsp;0 -1<br/>1 &nbsp;0 -1<br/>1 &nbsp;0 -1</div>
+        <div class="formula">Feature Map = Input &times; Kernel &nbsp;(element-wise multiply + sum)</div>
+
+        <div class="subhead">Activation Function: ReLU(x) = max(0, x)</div>
+        <p>Example: Input <code>[-5, 3, -2, 8]</code> &rarr; Output <code>[0, 3, 0, 8]</code>. Without activation functions, multiple layers = one linear transformation. ReLU provides faster computation, reduces vanishing gradient, and adds non-linearity.</p>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 760 105" width="760" height="105" aria-label="CNN End-to-End Pipeline">
+        <rect x="8" y="25" width="85" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/><text x="50" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">Input Image</text>
+        <line x1="93" y1="51" x2="112" y2="51" stroke="#64748b" stroke-width="1.8"/><polygon points="112,47 119,51 112,55" fill="#64748b"/>
+        <rect x="119" y="25" width="95" height="52" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.8"/><text x="166" y="48" text-anchor="middle" font-size="11.5" font-weight="700">Convolution</text><text x="166" y="64" text-anchor="middle" font-size="10" fill="#64748b">Kernels/Filters</text>
+        <line x1="214" y1="51" x2="233" y2="51" stroke="#64748b" stroke-width="1.8"/><polygon points="233,47 240,51 233,55" fill="#64748b"/>
+        <rect x="240" y="25" width="70" height="52" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/><text x="275" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4c1d95">ReLU</text><text x="275" y="64" text-anchor="middle" font-size="10" fill="#6d28d9">max(0,x)</text>
+        <line x1="310" y1="51" x2="329" y2="51" stroke="#64748b" stroke-width="1.8"/><polygon points="329,47 336,51 329,55" fill="#64748b"/>
+        <rect x="336" y="25" width="85" height="52" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.8"/><text x="378" y="48" text-anchor="middle" font-size="11.5" font-weight="700">Pooling</text><text x="378" y="64" text-anchor="middle" font-size="10" fill="#64748b">Downsample</text>
+        <line x1="421" y1="51" x2="440" y2="51" stroke="#64748b" stroke-width="1.8"/><polygon points="440,47 447,51 440,55" fill="#64748b"/>
+        <rect x="447" y="25" width="72" height="52" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/><text x="483" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">Flatten</text><text x="483" y="64" text-anchor="middle" font-size="10" fill="#b45309">3D &rarr; 1D</text>
+        <line x1="519" y1="51" x2="538" y2="51" stroke="#64748b" stroke-width="1.8"/><polygon points="538,47 545,51 538,55" fill="#64748b"/>
+        <rect x="545" y="25" width="100" height="52" rx="8" fill="#fff" stroke="#059669" stroke-width="1.8"/><text x="595" y="48" text-anchor="middle" font-size="11.5" font-weight="700">Fully Conn.</text><text x="595" y="64" text-anchor="middle" font-size="10" fill="#64748b">Classify</text>
+        <line x1="645" y1="51" x2="664" y2="51" stroke="#059669" stroke-width="1.8"/><polygon points="664,47 671,51 664,55" fill="#059669"/>
+        <rect x="671" y="25" width="80" height="52" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/><text x="711" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">Softmax</text><text x="711" y="64" text-anchor="middle" font-size="10" fill="#047857">Probs</text>
+      </svg>
+      <div class="caption">Figure 2: Typical CNN Architecture Pipeline from raw image pixels to Softmax class probabilities.</div>
+    </div>
+  </section>
+
+  <!-- 3. Pooling, Flatten, FC & Softmax -->
+  <section class="topic" id="t3">
+    <div class="topic-header">
+      <div class="topic-num">3</div>
+      <h2>Pooling, Flatten, Fully Connected &amp; Softmax</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">Step 3: Pooling Layer &amp; Max Pooling</div>
+        <p>After finding features, CNN simplifies them &mdash; like shrinking a huge photo: you still recognize eyes, nose, and ear, but it becomes smaller and faster to process.</p>
+        <p><strong>Max Pooling Example:</strong> Original region <code>[2, 7 / 5, 3]</code> &rarr; keeps only <strong>7</strong> (the strongest feature). Think of <strong>reading highlights instead of the whole textbook</strong>.</p>
+
+        <div class="subhead">Fully Connected Layer &amp; Softmax</div>
+        <p>After scanning and simplifying, the <strong>Fully Connected Layer</strong> asks: <em>What object is this?</em> (Cat, Dog, Bird) and makes the final decision. <strong>Softmax</strong> ensures all probabilities add up to 100%:</p>
+        <table>
+          <tr><th>Animal</th><th>Probability</th></tr>
+          <tr><td><strong>Cat</strong></td><td><strong>62%</strong></td></tr>
+          <tr><td>Dog</td><td>23%</td></tr>
+          <tr><td>Bird</td><td>15%</td></tr>
+        </table>
+        <p>So the AI can say: <em>&ldquo;I&rsquo;m 62% sure this is a cat.&rdquo;</em></p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Pooling Layer (Downsampling)</div>
+        <p>Reduces feature map size, computational cost, and memory usage while retaining important information. Max Pooling on <code>[2, 7 / 5, 3]</code> outputs <code>7</code>. Benefits: reduces dimensions, reduces overfitting, faster training.</p>
+
+        <div class="subhead">Flatten &amp; Fully Connected Layer</div>
+        <p><strong>Flatten:</strong> Converts 3D matrix (e.g., <code>8 &times; 8 &times; 64</code>) into a <code>4096</code>-dimensional 1D vector (<code>[0.2, 0.6, 0.8, ...]</code>) so traditional dense layers can process it. <strong>Fully Connected Layer:</strong> Every neuron connects to every neuron in the previous layer; feature extraction is complete and classification begins.</p>
+
+        <div class="subhead">Softmax Function</div>
+        <div class="formula">P(y<sub>i</sub>) = e<sup>z<sub>i</sub></sup> / &Sigma; e<sup>z<sub>j</sub></sup> &nbsp;&nbsp;(values in [0, 1], sum = 1)</div>
+        <p>Example: Logits <code>Cat = 8.1, Dog = 3.2, Bird = 1.5</code> &rarr; After Softmax: <code>Cat = 96%, Dog = 3%, Bird = 1%</code>.</p>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 740 155" width="740" height="155" aria-label="Max Pooling and Flatten">
+        <rect x="15" y="15" width="340" height="125" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="185" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Max Pooling (2&times;2 &rarr; 1&times;1)</text>
+        <rect x="65" y="55" width="36" height="30" fill="#f1f5f9" stroke="#94a3b8"/><text x="83" y="75" text-anchor="middle" font-size="13">2</text>
+        <rect x="101" y="55" width="36" height="30" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="119" y="75" text-anchor="middle" font-size="13" font-weight="800" fill="#059669">7</text>
+        <rect x="65" y="85" width="36" height="30" fill="#f1f5f9" stroke="#94a3b8"/><text x="83" y="105" text-anchor="middle" font-size="13">5</text>
+        <rect x="101" y="85" width="36" height="30" fill="#f1f5f9" stroke="#94a3b8"/><text x="119" y="105" text-anchor="middle" font-size="13">3</text>
+        <line x1="155" y1="85" x2="215" y2="85" stroke="#059669" stroke-width="2.2"/><polygon points="215,80 225,85 215,90" fill="#059669"/>
+        <rect x="240" y="67" width="44" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/><text x="262" y="90" text-anchor="middle" font-size="15" font-weight="800" fill="#065f46">7</text>
+
+        <rect x="385" y="15" width="340" height="125" rx="10" fill="#fff" stroke="#cbd5e1"/>
+        <text x="555" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Flatten (3D Matrix &rarr; 1D Vector)</text>
+        <rect x="420" y="58" width="55" height="55" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+        <rect x="428" y="66" width="55" height="55" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+        <text x="455" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">8&times;8&times;64</text>
+        <line x1="495" y1="90" x2="545" y2="90" stroke="#d97706" stroke-width="2.2"/><polygon points="545,85 555,90 545,95" fill="#d97706"/>
+        <rect x="565" y="72" width="130" height="36" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+        <text x="630" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">[0.2, 0.6, 0.8, ...]</text>
+        <text x="630" y="125" text-anchor="middle" font-size="10.5" fill="#64748b">4096-D Vector</text>
+      </svg>
+      <div class="caption">Figure 3: Max Pooling keeps the strongest feature; Flatten converts 3D feature maps into a 1D vector for dense classification.</div>
+    </div>
+  </section>
+
+  <!-- 4. RNN: Memory, Hidden State & Types -->
+  <section class="topic" id="t4">
+    <div class="topic-header">
+      <div class="topic-num">4</div>
+      <h2>RNN: Sequential Memory, Hidden State &amp; Types</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">What Is RNN &amp; Why Regular NNs Struggle</div>
+        <p>CNN is good for <strong>pictures</strong>; RNN is good for <strong>things that happen over time</strong> (Sentences, Speech, Music, Stock prices, Weather data).</p>
+        <p>Suppose I say: <em>&ldquo;Ali went to the shop. He bought some milk.&rdquo;</em> Who is &ldquo;He&rdquo;? You remember <strong>He = Ali</strong>. A normal neural network has almost no memory; an RNN was designed to remember previous information.</p>
+
+        <div class="subhead">How RNN Works (Hidden State)</div>
+        <p>Reading a story word by word: <code>I &rarr; love &rarr; ice &rarr; cream</code>. Each new word is understood together with previous words using a small memory called a <strong>Hidden State</strong>: <code>Current word + Previous memory = New memory</code>.</p>
+
+        <div class="subhead">Types of RNN</div>
+        <ul>
+          <li><strong>One-to-One:</strong> Image &rarr; Label (Photo &rarr; Cat).</li>
+          <li><strong>One-to-Many:</strong> Image &rarr; Sentence (Photo &rarr; &ldquo;The cat is sleeping.&rdquo;).</li>
+          <li><strong>Many-to-One:</strong> Sentence &rarr; Emotion (&ldquo;I love this movie!&rdquo; &rarr; Positive).</li>
+          <li><strong>Many-to-Many:</strong> English sentence &rarr; Chinese sentence (translation).</li>
+        </ul>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Recurrent Neural Networks (RNN)</div>
+        <p>CNN handles spatial relationships; RNN handles <strong>temporal or sequential relationships</strong> (Text, Speech, Time-series, Weather forecasting, Stock prediction).</p>
+        <p>Traditional ANN has no memory (<code>Input &rarr; Output</code>). RNN combines <code>Current Input + Previous Hidden State &rarr; Current Hidden State &rarr; Output</code>:</p>
+        <div class="formula">h<sub>t</sub> = f(W<sub>h</sub> h<sub>t&minus;1</sub> + W<sub>x</sub> x<sub>t</sub> + b)</div>
+        <p>where <em>x<sub>t</sub></em> = current input, <em>h<sub>t&minus;1</sub></em> = previous state, <em>h<sub>t</sub></em> = new state (memory). Unrolling: <code>h<sub>1</sub> &rarr; h<sub>2</sub> &rarr; h<sub>3</sub> &rarr; h<sub>4</sub></code> (e.g., <code>I &rarr; love &rarr; AI &rarr; today</code>).</p>
+
+        <div class="subhead">RNN Input-Output Structures (Exam Favorite)</div>
+        <ul>
+          <li><strong>One-to-One:</strong> One Input &rarr; One Output (Image classification).</li>
+          <li><strong>One-to-Many:</strong> Image &rarr; Sentence (Image captioning).</li>
+          <li><strong>Many-to-One:</strong> Sentence &rarr; Positive (Sentiment analysis).</li>
+          <li><strong>Many-to-Many:</strong> English &rarr; French (Machine translation).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 740 120" width="740" height="120" aria-label="Unrolled RNN">
+        <text x="370" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Unrolling an RNN Across Time Steps</text>
+        <rect x="65" y="42" width="110" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="120" y="68" text-anchor="middle" font-size="12" font-weight="700">h&#8321; (&ldquo;I&rdquo;)</text>
+        <line x1="175" y1="64" x2="215" y2="64" stroke="#2563eb" stroke-width="2"/><polygon points="215,59 225,64 215,69" fill="#2563eb"/>
+        <rect x="225" y="42" width="115" height="44" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="282" y="68" text-anchor="middle" font-size="12" font-weight="700">h&#8322; (&ldquo;love&rdquo;)</text>
+        <line x1="340" y1="64" x2="380" y2="64" stroke="#7c3aed" stroke-width="2"/><polygon points="380,59 390,64 380,69" fill="#7c3aed"/>
+        <rect x="390" y="42" width="115" height="44" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="447" y="68" text-anchor="middle" font-size="12" font-weight="700">h&#8323; (&ldquo;AI&rdquo;)</text>
+        <line x1="505" y1="64" x2="545" y2="64" stroke="#059669" stroke-width="2"/><polygon points="545,59 555,64 545,69" fill="#059669"/>
+        <rect x="555" y="42" width="120" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="615" y="68" text-anchor="middle" font-size="12" font-weight="700">h&#8324; (&ldquo;today&rdquo;)</text>
+        <text x="370" y="108" text-anchor="middle" font-size="11" fill="#64748b">BPTT sends errors backward: h&#8321; &larr; h&#8322; &larr; h&#8323; &larr; h&#8324;</text>
+      </svg>
+      <div class="caption">Figure 4: Unrolled RNN passing hidden state memory forward through time (and errors backward via BPTT).</div>
+    </div>
+  </section>
+
+  <!-- 5. BPTT, Vanishing & Exploding Gradients -->
+  <section class="topic" id="t5">
+    <div class="topic-header">
+      <div class="topic-num">5</div>
+      <h2>BPTT, Vanishing Gradient &amp; Exploding Gradient</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <div class="subhead">The Big Problem with RNN (Vanishing Gradient)</div>
+        <p>Imagine listening to a 3-hour lecture &mdash; can you remember every word from the beginning? Probably not. When sequences become very long, earlier information gets forgotten and learning becomes difficult. The learning signal becomes so small that the network stops learning properly (<strong>Vanishing Gradient Problem</strong>).</p>
+
+        <div class="subhead">Exploding Gradient Problem</div>
+        <p>The opposite can also happen: instead of becoming too small, the learning signal becomes <strong>too large</strong>. Then training becomes unstable, weights change wildly, and performance becomes poor.</p>
+      </div>
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <div class="subhead">Backpropagation Through Time (BPTT)</div>
+        <p>Instead of backpropagating only through layers, RNNs backpropagate through <strong>time steps</strong>: <code>h<sub>1</sub> &larr; h<sub>2</sub> &larr; h<sub>3</sub> &larr; h<sub>4</sub></code>.</p>
+        <div class="subhead">Vanishing vs. Exploding Gradients</div>
+        <ul>
+          <li><strong>Vanishing Gradient:</strong> Gradient values repeatedly multiplied (<code>0.5 &times; 0.5 &times; 0.5 &times; ... &approx; 0</code>) &rarr; early info forgotten, tiny weight updates, long-term dependencies not learned.</li>
+          <li><strong>Exploding Gradient:</strong> Repeatedly multiplied (<code>2 &times; 2 &times; 2 &times; ... &rarr; huge</code>) &rarr; unstable training, overshooting minima, numerical instability. Solution: <strong>Gradient Clipping</strong>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. LSTM & The Three Gates -->
+  <section class="topic" id="t6">
+    <div class="topic-header">
+      <div class="topic-num">6</div>
+      <h2>LSTM (Long Short-Term Memory) &amp; The Three Gates</h2>
+    </div>
+    <div class="dual-grid">
+      <div class="track track-simple">
+        <div class="track-label">Simple Intuition</div>
+        <p><strong>LSTM</strong> (Long Short-Term Memory) is an upgraded RNN. Instead of a small notebook memory (RNN), it gets a <strong>smart notebook</strong> that knows what to remember, what to forget, and what to output.</p>
+        <div class="subhead">The Three LSTM Gates</div>
+        <ul>
+          <li><strong>Forget Gate:</strong> Asks <em>&ldquo;What old information can I throw away?&rdquo;</em> (e.g., you no longer need yesterday&rsquo;s weather).</li>
+          <li><strong>Input Gate:</strong> Asks <em>&ldquo;What new information should I store?&rdquo;</em> (e.g., today it started raining).</li>
+          <li><strong>Output Gate:</strong> Asks <em>&ldquo;What information should I use now?&rdquo;</em> (e.g., bring an umbrella).</li>
+        </ul>
+        <div class="subhead">What Is LSTM Used For?</div>
+        <p>Speech recognition, Language translation, Text summarization, Sentiment analysis, Weather prediction, Stock prediction, Video analysis.</p>
+      </div>
+
+      <div class="track track-tech">
+        <div class="track-label">IT &amp; Exam View</div>
+        <p><strong>LSTM</strong> solves the vanishing gradient problem using a dedicated memory pathway called the <strong>Cell State (C<sub>t</sub>)</strong> and three sigmoid gates:</p>
+        <ul>
+          <li><strong>Forget Gate:</strong> Discards old info (<code>0 &rarr; Forget, 1 &rarr; Keep</code>):<br/><code>f<sub>t</sub> = &sigma;(W<sub>f</sub>[h<sub>t&minus;1</sub>, x<sub>t</sub>] + b<sub>f</sub>)</code></li>
+          <li><strong>Input Gate:</strong> Determines what new info enters memory &amp; updates cell state:<br/><code>i<sub>t</sub> = &sigma;(W<sub>i</sub>[h<sub>t&minus;1</sub>, x<sub>t</sub>] + b<sub>i</sub>)</code></li>
+          <li><strong>Output Gate:</strong> Controls what becomes the hidden state output <em>h<sub>t</sub></em>:<br/><code>o<sub>t</sub> = &sigma;(W<sub>o</sub>[h<sub>t&minus;1</sub>, x<sub>t</sub>] + b<sub>o</sub>)</code></li>
+        </ul>
+        <p><strong>Why LSTM beats RNN:</strong> RNN = Short Memory (loses info over long sequences); LSTM = Long-Term Memory via Cell State + Gating.</p>
+      </div>
+    </div>
+
+    <div class="visual-box">
+      <svg viewBox="0 0 740 165" width="740" height="165" aria-label="LSTM Cell State and Three Gates">
+        <rect x="20" y="15" width="700" height="135" rx="12" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+        <!-- Cell State Conveyor Belt -->
+        <line x1="45" y1="45" x2="685" y2="45" stroke="#059669" stroke-width="3.5"/>
+        <polygon points="685,40 695,45 685,50" fill="#059669"/>
+        <text x="370" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Cell State (C&#8348;) &mdash; Long-Term Memory Highway</text>
+
+        <!-- Forget Gate -->
+        <rect x="95" y="75" width="150" height="56" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+        <text x="170" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">1. Forget Gate (f&#8348;)</text>
+        <text x="170" y="116" text-anchor="middle" font-size="10.5" fill="#b91c1c">Throw away old info</text>
+        <line x1="170" y1="75" x2="170" y2="50" stroke="#dc2626" stroke-width="1.8"/>
+
+        <!-- Input Gate -->
+        <rect x="295" y="75" width="150" height="56" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+        <text x="370" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">2. Input Gate (i&#8348;)</text>
+        <text x="370" y="116" text-anchor="middle" font-size="10.5" fill="#3b82f6">Store new info</text>
+        <line x1="370" y1="75" x2="370" y2="50" stroke="#2563eb" stroke-width="1.8"/>
+
+        <!-- Output Gate -->
+        <rect x="495" y="75" width="150" height="56" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+        <text x="570" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">3. Output Gate (o&#8348;)</text>
+        <text x="570" y="116" text-anchor="middle" font-size="10.5" fill="#047857">Produce h&#8348; output</text>
+        <line x1="570" y1="50" x2="570" y2="75" stroke="#059669" stroke-width="1.8"/>
+      </svg>
+      <div class="caption">Figure 5: LSTM Cell State highway regulated by the Forget, Input, and Output Gates.</div>
+    </div>
+  </section>
+
+  <!-- 7. Exam Shortcut & Summary -->
+  <section class="topic" id="t7">
+    <div class="topic-header">
+      <div class="topic-num">7</div>
+      <h2>Exam Memory Shortcut &amp; Revision Summary</h2>
+    </div>
+
+    <div class="callout callout-green">
+      <strong>One-Sentence Summary:</strong><br/>
+      <strong>CNN</strong> = AI for images &bull; <strong>RNN</strong> = AI for sequences and time-based data &bull; <strong>LSTM</strong> = improved RNN that remembers important information for longer.
+    </div>
+
+    <div class="callout callout-purple">
+      <strong>The Simplest Lecturer-Style Exam Answer:</strong><br/>
+      CNN learns spatial features from images using convolution and pooling layers before classification. RNN processes sequential data using hidden states to capture temporal dependencies. LSTM improves RNN by introducing memory cells and gating mechanisms, enabling the learning of long-term dependencies and mitigating the vanishing gradient problem.
+    </div>
+
+    <div class="glossary-grid">
+      <div class="glossary-item"><strong>CNN (Images)</strong>Input &rarr; Convolution (feature extraction) &rarr; ReLU (non-linearity) &rarr; Pooling (dimension reduction) &rarr; Flatten &rarr; Fully Connected &rarr; Softmax (probabilities).</div>
+      <div class="glossary-item"><strong>RNN (Sequences)</strong>Hidden State (h<sub>t</sub>), Temporal Dependencies, BPTT, Vanishing &amp; Exploding Gradients.</div>
+      <div class="glossary-item"><strong>LSTM (Long Memory)</strong>Solves RNN memory limits with Cell State (C<sub>t</sub>), Forget Gate (f<sub>t</sub>), Input Gate (i<sub>t</sub>), and Output Gate (o<sub>t</sub>).</div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function setMode(mode, btn) {
+    document.body.classList.remove('mode-simple', 'mode-tech');
+    if (mode === 'simple') document.body.classList.add('mode-simple');
+    if (mode === 'tech') document.body.classList.add('mode-tech');
+    document.querySelectorAll('.toolbar .btn').forEach(b => {
+      if (!b.classList.contains('btn-print')) b.classList.remove('active');
+    });
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
